@@ -4,9 +4,9 @@ if (!window.availableExams) window.availableExams = [];
 window.availableExams.push({
     id: "SCE_SLES_15",
     title: "SUSE Certified Engineer",
-    subtitle: "SCE in SLES 15 (050-755) - SLE301",
+    subtitle: "SCE in SLES 15 (SLE301v15) - SLE301",
     description: "Arquitectura avanzada, despliegues masivos desatendidos con AutoYaST, almacenamiento enterprise (Multipath) y endurecimiento de seguridad (AppArmor/auditd).",
-    color: "#1e3a8a", 
+    color: "#228a1e", 
     questions: 70, 
     time: "90 min", 
     passingScore: "70%",

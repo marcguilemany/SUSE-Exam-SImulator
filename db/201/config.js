@@ -4,9 +4,9 @@ if (!window.availableExams) window.availableExams = [];
 window.availableExams.push({
     id: "SCA_SLES_15",
     title: "SUSE Certified Administrator",
-    subtitle: "SCA in SLES 15 (050-754)",
+    subtitle: "SCA in SLES 15 (SLE201v15)",
     description: "Administración básica, soporte del sistema operativo, gestión de almacenamiento inicial con Btrfs/XFS, redes básicas y troubleshooting.",
-    color: "#0c322c", 
+    color: "#0d5349", 
     questions: 70, 
     time: "90 min", 
     passingScore: "70%",
