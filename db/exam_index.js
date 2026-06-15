@@ -1,0 +1,6 @@
+// db/exams_index.js
+window.enabledExams = [
+    "db/201/config.js",
+    "db/301/config.js"
+    // Cuando quieras añadir un nuevo examen, solo añadirás aquí: "db/XXX/config.js"
+];

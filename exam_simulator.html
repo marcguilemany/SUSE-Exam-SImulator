@@ -12,9 +12,9 @@
                 title: "SUSE Certified Administrator",
                 subtitle: "SCA in SLES 15 (050-754)",
                 description: "Administración básica, soporte del sistema operativo, gestión de almacenamiento inicial con Btrfs/XFS, redes básicas y troubleshooting.",
-                color: "#0c322c", // Mantenemos tu color corporativo verde oscuro
-                questions: 60, 
-                time: "60 min", 
+                color: "#0c322c", 
+                questions: 70, 
+                time: "90 min", 
                 passingScore: "70%"
             },
             {
@@ -22,7 +22,7 @@
                 title: "SUSE Certified Engineer",
                 subtitle: "SCE in SLES 15 (050-755) - SLE301",
                 description: "Arquitectura avanzada, despliegues masivos desatendidos con AutoYaST, almacenamiento enterprise (Multipath) y endurecimiento de seguridad (AppArmor/auditd).",
-                color: "#1e3a8a", // Azul oscuro para diferenciar el nivel profesional
+                color: "#1e3a8a", 
                 questions: 70, 
                 time: "90 min", 
                 passingScore: "70%"
@@ -32,7 +32,7 @@
         // 2. Función que dibuja las v-cards dinámicamente al cargar la web
         function initExamSelector() {
             const grid = document.getElementById('exams-grid');
-            if (!grid) return; // Salvaguarda por si el DOM no está listo
+            if (!grid) return; 
             
             grid.innerHTML = ''; 
 
@@ -66,24 +66,61 @@
             });
         }
 
-        // 3. Controlador de clicks para cambiar de pantalla
+// 3. Controlador de clicks para cambiar de pantalla e inyectar la carpeta correcta
         function startExam(examId) {
             console.log("Cargando el examen seleccionado: " + examId);
             
-            // Aquí guardamos el examen seleccionado globalmente para que tu simulador sepa qué preguntas usar
-            window.selectedExamType = examId; 
-
-            // Ocultamos la pantalla del selector y mostramos tu contenedor de preguntas
-            document.getElementById('welcome-screen').style.display = 'none';
-            document.getElementById('quiz-screen').style.display = 'block';
+            // Limpiamos el pool por si veníamos de hacer otro test antes
+            window.examData = []; 
             
-            // Si tu función actual para arrancar el test se llama por ejemplo 'initQuiz()', la lanzas aquí:
-            if (typeof initQuiz === "function") {
-                initQuiz();
+            // Definimos qué archivos cargar según la carpeta
+            let folder = "";
+            let files = [];
+
+            if (examId === "SCA_SLES_15") {
+                folder = "db/201/";
+                // Tu lista completa de archivos del SCA
+                files = [
+                    "topic_02.js", "topic_03.js", "topic_04.js", "topic_05.js", 
+                    "topic_06.js", "topic_07.js", "topic_08.js", "topic_09.js", 
+                    "topic_10.js", "topic_11.js", "topic_12.js", "topic_13.js", 
+                    "topic_14.js", "topic_15.js", "topic_16.js", "topic_17.js", "topic_18.js"
+                ];
+            } else if (examId === "SCE_SLES_15") {
+                folder = "db/301/";
+                // Aquí irás añadiendo los nombres de tus nuevos archivos del SCE a medida que los crees
+                files = [
+                    "section1.js", "section2.js", "section3.js", 
+                    "section4.js", "section5.js", "section6.js", 
+                    "section7.js", "section8.js", "section9.js"
+                ];
             }
+
+            // Inyectamos los scripts dinámicamente en el HTML
+            let loadedCount = 0;
+            files.forEach(fileName => {
+                const script = document.createElement('script');
+                script.src = folder + fileName;
+                script.async = false; // Forzamos carga síncrona ordenada
+                
+                // Cuando el script se haya leído en memoria, sumamos al contador
+                script.onload = () => {
+                    loadedCount++;
+                    // Una vez cargados todos los archivos de esa carpeta, arrancamos el examen
+                    if (loadedCount === files.length) {
+                        console.log(`Total preguntas cargadas desde ${folder}: ${window.examData.length}`);
+                        
+                        // Ocultamos selector y lanzamos tu motor nativo
+                        document.getElementById('start-screen').style.display = 'none';
+                        document.getElementById('quiz-screen').style.display = 'block';
+                        quiz.start('standard'); 
+                    }
+                };
+                document.head.appendChild(script);
+            });
         }
 
-        // 4. Hook para arrancar el selector de tarjetas automáticamente al abrir la web
+        // 4. Hook para arrancar el selector automáticamente al abrir la web
         document.addEventListener("DOMContentLoaded", initExamSelector);
     </script>
     <script src="https://cdn.jsdelivr.net/npm/mobile-drag-drop@2.3.0/index.min.js"></script>
@@ -108,7 +145,7 @@
         @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
         /* START & RESULT */
-        .center-screen { text-align: center; padding: 40px 0; }
+        .center-screen { text-align: center; padding: 20px 0; }
         .big-btn { background: var(--secondary); color: white; border: none; padding: 15px 40px; font-size: 1.2rem; font-weight: 700; border-radius: 8px; cursor: pointer; transition: transform 0.1s; box-shadow: 0 4px 0 #258e5c; }
         .big-btn:active { transform: translateY(4px); box-shadow: none; }
         .score-circle { width: 150px; height: 150px; border-radius: 50%; border: 8px solid var(--secondary); display: flex; justify-content: center; align-items: center; font-size: 3rem; font-weight: 800; color: var(--primary); margin: 20px auto; }
@@ -182,13 +219,26 @@
             justify-content: center; align-items: center; font-size: 1.2rem;
         }
         .hotspot-pin.active { display: flex; }
+
+        /* NUEVOS ESTILOS DE LAS V-CARDS */
+        .vcard-grid { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; margin-top: 20px; padding: 10px; }
+        .col-card { flex: 1; min-width: 280px; max-width: 380px; text-align: left; }
+        .exam-vcard { background: var(--white); border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); border: 1px solid var(--border); padding: 22px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; min-height: 280px; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+        .exam-vcard:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(12, 50, 44, 0.1); }
+        .vcard-subtitle { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: #64748b; }
+        .vcard-title { color: var(--primary); font-size: 1.2rem; margin: 6px 0 10px 0; font-weight: 700; }
+        .vcard-desc { font-size: 0.85rem; line-height: 1.5; color: var(--text); opacity: 0.8; margin: 0; }
+        .vcard-footer { background: #f8fafc; border-radius: 8px; display: flex; justify-content: space-around; padding: 10px; margin-top: 15px; border: 1px solid var(--border); }
+        .stat-box { text-align: center; }
+        .stat-label { display: block; font-size: 0.65rem; color: #64748b; text-transform: uppercase; font-weight: 600; }
+        .stat-val { font-size: 0.85rem; font-weight: 700; color: var(--primary); }
     </style>
 </head>
 <body>
 
 <div class="app-container">
     <header>
-        <h1>SUSE SCA 15 Simulator</h1>
+        <h1>SUSE Certification Simulator</h1>
         <div id="timer-display" style="font-family: monospace; font-size: 1.2rem; background: rgba(255,255,255,0.2); padding: 5px 10px; border-radius: 5px;">90:00</div>
         
         <div class="status-badge"><span id="curr-q">0</span> / <span id="total-q">0</span></div>
@@ -197,12 +247,10 @@
 
     <main>
         <div id="start-screen" class="screen active center-screen">
-            <h2 style="margin-bottom: 10px;">Exam Simulation</h2>
-            <p style="color: #64748b; margin-bottom: 40px;">Mixed questions: Single & Multiple Choice, Drag & Drop, Fill in the blanks and Hotspot.</p>
-            <div style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;">
-                <button class="big-btn" onclick="quiz.start('standard')">START EXAM (70 Q)</button>
-                <button class="big-btn" style="background: var(--primary); box-shadow: 0 4px 0 #051512;" onclick="quiz.start('full')">🚀 ALL QUESTIONS MODE</button>
-            </div>
+            <h2 style="margin-bottom: 5px; font-size: 1.8rem; color: var(--primary)">Exam Simulation</h2>
+            <p style="color: #64748b; margin-bottom: 25px; font-size: 0.95rem;">Selecciona tu certificación para iniciar el entorno de test.</p>
+            
+            <div id="exams-grid" class="vcard-grid"></div>
         </div>
 
         <div id="quiz-screen" class="screen">
@@ -253,23 +301,6 @@
     };
 </script>
 
-<script src="db/topic_02.js"></script>
-<script src="db/topic_03.js"></script>
-<script src="db/topic_04.js"></script>
-<script src="db/topic_05.js"></script>
-<script src="db/topic_06.js"></script>
-<script src="db/topic_07.js"></script>
-<script src="db/topic_08.js"></script>
-<script src="db/topic_09.js"></script>
-<script src="db/topic_10.js"></script>
-<script src="db/topic_11.js"></script>
-<script src="db/topic_12.js"></script>
-<script src="db/topic_13.js"></script>
-<script src="db/topic_14.js"></script>
-<script src="db/topic_15.js"></script>
-<script src="db/topic_16.js"></script>
-<script src="db/topic_17.js"></script>
-<script src="db/topic_18.js"></script>
 <script>console.log("Questions loaded:", window.examData.length);</script>
 
 <script>
@@ -292,11 +323,9 @@ const quiz = {
         let finalSelection = [];
 
         if (mode === 'full') {
-            // Modo Maratón completo
             finalSelection = [...window.examData];
-            this.timeLeft = 180 * 60; // 3 Horas para el pool completo
+            this.timeLeft = 180 * 60; 
         } else {
-            // Algoritmo de reparto equitativo standard (70 Q)
             const questionsByTopic = {};
             window.examData.forEach(q => {
                 const t = q.topic || "Unknown Topic";
@@ -321,7 +350,6 @@ const quiz = {
             this.timeLeft = 90 * 60; 
         }
 
-        // Barajamos completo para mezclar bloques temáticos
         this.list = finalSelection.sort(() => Math.random() - 0.5);
 
         this.idx = 0;
@@ -370,7 +398,6 @@ const quiz = {
         area.innerHTML = '';
         document.getElementById('feedback').style.display = 'none';
 
-        // Sanitización del string de tipo para evitar falsos negativos por formato
         const questionType = String(q.type).toUpperCase().trim();
 
         if (questionType === 'SINGLE' || questionType === 'MULTI') this.renderOptions(q, area, answered);
@@ -454,7 +481,6 @@ const quiz = {
         
         container.appendChild(inp);
         if (!prevAns) {
-            // Retardo seguro para evitar bloqueos asíncronos en la carga
             setTimeout(() => { if(document.body.contains(inp)) inp.focus(); }, 60);
         }
     },
@@ -667,7 +693,6 @@ const quiz = {
                 const userX = parseFloat(area.dataset.x || -999); 
                 const userY = parseFloat(area.dataset.y || -999);
                 
-                // Soporte híbrido: Si la pregunta usa Caja Límite (Pro) o Punto Central con Tolerancia
                 if (q.target.xMin !== undefined) {
                     if(userX >= q.target.xMin && userX <= q.target.xMax && userY >= q.target.yMin && userY <= q.target.yMax) isCorrect = true;
                 } else {
