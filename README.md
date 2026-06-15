@@ -7,21 +7,21 @@ Tras haber aprobado el examen de SCA, se añade nuevos exámenes para estudiar.
 
 Funciona completamente en el navegador (Client-side) utilizando HTML5, CSS3 y Vanilla JavaScript moderno.
 
-## ESTRUCTURA DE EXAMENES
+### 📁 Project Structure
 
-📁 Mi_Simulador_SUSE/
-├── 📄 suse_simulator.html  
-└── 📁 db/
-    ├── 📄 exams_index.js   <-- Único sitio donde registras si hay un examen nuevo
-    ├── 📁 201/
-    │   ├── 📄 config.js    <-- Metadatos de la v-card, tiempo, corte y sus archivos js
+```text
+📁 SUSE-Exam-Simulator/
+├── 📄 suse_simulator.html     # Main static application entry point
+└── 📁 db/                     # Global data directory
+    ├── 📁 201/                # SCA (SUSE Certified Administrator) questions pool
     │   ├── 📄 topic_02.js
+    │   ├── 📄 topic_03.js
     │   └── ...
-    └── 📁 301/
-        ├── 📄 config.js    <-- Metadatos de la v-card del SCE y sus secciones
+    └── 📁 301/                # SCE (SUSE Certified Engineer) questions pool
         ├── 📄 section1.js
+        ├── 📄 section2.js
         └── ...
-
+        
 ## 🚀 Características
 
 * **Sin instalación:** Solo necesitas un navegador web.
