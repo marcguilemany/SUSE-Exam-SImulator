@@ -3,7 +3,21 @@
 Un simulador de examen ligero, gratuito y **sin backend** diseñado para ayudar a estudiar para la certificación **SUSE Certified Administrator (SCA 15)[SLES201v15]**.
 Actualmente está en +400 preguntas en total.
 
+Tras haber aprobado el examen de SCA, se añade nuevos exámenes para estudiar.
+
 Funciona completamente en el navegador (Client-side) utilizando HTML5, CSS3 y Vanilla JavaScript moderno.
+
+## ESTRUCTURA DE EXAMENES
+
+📁 Mi_Simulador_SUSE/
+├── 📄 suse_simulator.html
+└── 📁 db/
+    ├── 📁 201/  SCA
+    │   ├── 📄 topic_02.js
+    │   └── ...
+    └── 📁 301/  SCE (SLE301)
+        ├── 📄 section_01.js
+        └── ...
 
 ## 🚀 Características
 

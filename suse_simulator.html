@@ -66,19 +66,56 @@
             });
         }
 
-        // 3. Controlador de clicks para cambiar de pantalla e iniciar el quiz real
+// 3. Controlador de clicks para cambiar de pantalla e inyectar la carpeta correcta
         function startExam(examId) {
             console.log("Cargando el examen seleccionado: " + examId);
             
-            // Guardamos el filtro global
-            window.selectedExamType = examId; 
+            // Limpiamos el pool por si veníamos de hacer otro test antes
+            window.examData = []; 
+            
+            // Definimos qué archivos cargar según la carpeta
+            let folder = "";
+            let files = [];
 
-            // Ejecutamos tu lógica nativa del motor según la tarjeta pulsada
-            if (examId === "SCE_SLES_15") {
-                quiz.start('standard'); // O el modo que requieras
-            } else {
-                quiz.start('standard'); 
+            if (examId === "SCA_SLES_15") {
+                folder = "db/201/";
+                // Tu lista completa de archivos del SCA
+                files = [
+                    "topic_02.js", "topic_03.js", "topic_04.js", "topic_05.js", 
+                    "topic_06.js", "topic_07.js", "topic_08.js", "topic_09.js", 
+                    "topic_10.js", "topic_11.js", "topic_12.js", "topic_13.js", 
+                    "topic_14.js", "topic_15.js", "topic_16.js", "topic_17.js", "topic_18.js"
+                ];
+            } else if (examId === "SCE_SLES_15") {
+                folder = "db/301/";
+                // Aquí irás añadiendo los nombres de tus nuevos archivos del SCE a medida que los crees
+                files = [
+                    "topic_01_intro.js" 
+                ];
             }
+
+            // Inyectamos los scripts dinámicamente en el HTML
+            let loadedCount = 0;
+            files.forEach(fileName => {
+                const script = document.createElement('script');
+                script.src = folder + fileName;
+                script.async = false; // Forzamos carga síncrona ordenada
+                
+                // Cuando el script se haya leído en memoria, sumamos al contador
+                script.onload = () => {
+                    loadedCount++;
+                    // Una vez cargados todos los archivos de esa carpeta, arrancamos el examen
+                    if (loadedCount === files.length) {
+                        console.log(`Total preguntas cargadas desde ${folder}: ${window.examData.length}`);
+                        
+                        // Ocultamos selector y lanzamos tu motor nativo
+                        document.getElementById('start-screen').style.display = 'none';
+                        document.getElementById('quiz-screen').style.display = 'block';
+                        quiz.start('standard'); 
+                    }
+                };
+                document.head.appendChild(script);
+            });
         }
 
         // 4. Hook para arrancar el selector automáticamente al abrir la web
@@ -262,23 +299,6 @@
     };
 </script>
 
-<script src="db/topic_02.js"></script>
-<script src="db/topic_03.js"></script>
-<script src="db/topic_04.js"></script>
-<script src="db/topic_05.js"></script>
-<script src="db/topic_06.js"></script>
-<script src="db/topic_07.js"></script>
-<script src="db/topic_08.js"></script>
-<script src="db/topic_09.js"></script>
-<script src="db/topic_10.js"></script>
-<script src="db/topic_11.js"></script>
-<script src="db/topic_12.js"></script>
-<script src="db/topic_13.js"></script>
-<script src="db/topic_14.js"></script>
-<script src="db/topic_15.js"></script>
-<script src="db/topic_16.js"></script>
-<script src="db/topic_17.js"></script>
-<script src="db/topic_18.js"></script>
 <script>console.log("Questions loaded:", window.examData.length);</script>
 
 <script>
