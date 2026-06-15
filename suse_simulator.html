@@ -4,32 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SUSE Simulator Pro</title>
+    <script src="https://cdn.jsdelivr.net/npm/mobile-drag-drop@2.3.0/index.min.js"></script>
     <script>
-        // 1. Base de datos de las certificaciones disponibles
-        window.availableExams = [];
-        function loadExamsInfrastructure() {
-            let loadedConfigs = 0;
-            
-            if (!window.enabledExams || window.enabledExams.length === 0) {
-                console.error("No se ha detectado el índice central de exámenes.");
-                return;
-            }
-
-            window.enabledExams.forEach(configPath => {
-                const script = document.createElement('script');
-                script.src = configPath;
-                script.async = false;
-                script.onload = () => {
-                    loadedConfigs++;
-                    // Cuando se han leído todas las configs, pintamos las v-cards en la pantalla de inicio
-                    if (loadedConfigs === window.enabledExams.length) {
-                        initExamSelector();
-                    }
-                };
-                document.head.appendChild(script);
-            });
-        }
-
+        // 1. Control del Selector de Exámenes (Pinta las v-cards en pantalla)
         function initExamSelector() {
             const grid = document.getElementById('exams-grid');
             if (!grid) return; 
@@ -65,25 +42,21 @@
             });
         }
 
-        // Modificamos el hook del DOM para que cargue la infraestructura primero
-        document.addEventListener("DOMContentLoaded", loadExamsInfrastructure);
-        
-// 3. Controlador de clicks para cambiar de pantalla e inyectar la carpeta correcta
-function startExam(examId) {
+        // 2. Cargador Dinámico de los Ficheros de Preguntas (.js de las carpetas)
+        function startExam(examId) {
             console.log("Cargando el examen seleccionado: " + examId);
             
-            // Buscamos el objeto de configuración del examen pulsado
             const targetExam = window.availableExams.find(e => e.id === examId);
             if (!targetExam) {
                 alert("Error: No se encontró la configuración del examen.");
                 return;
             }
 
-            // Limpiamos el pool global de preguntas para el test
+            // Limpiamos el pool de preguntas viejo para no duplicar datos
             window.examData = []; 
             
             let loadedCount = 0;
-            // Cargamos los archivos declarados específicamente en su config.js
+            // Inyectamos dinámicamente solo los ficheros del examen elegido
             targetExam.files.forEach(fileName => {
                 const script = document.createElement('script');
                 script.src = targetExam.folder + fileName;
@@ -94,7 +67,7 @@ function startExam(examId) {
                     if (loadedCount === targetExam.files.length) {
                         console.log(`Cargadas ${window.examData.length} preguntas desde ${targetExam.folder}`);
                         
-                        // Lanzamos el simulador nativo
+                        // Ocultamos la pantalla del selector y lanzamos tu motor nativo
                         document.getElementById('start-screen').style.display = 'none';
                         document.getElementById('quiz-screen').style.display = 'block';
                         quiz.start('standard'); 
@@ -104,10 +77,13 @@ function startExam(examId) {
             });
         }
 
-        // 4. Hook para arrancar el selector automáticamente al abrir la web
-        document.addEventListener("DOMContentLoaded", initExamSelector);
+        // 3. Ejecución directa en cuanto el DOM esté listo
+        document.addEventListener("DOMContentLoaded", () => {
+            if (window.availableExams && window.availableExams.length > 0) {
+                initExamSelector();
+            }
+        });
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/mobile-drag-drop@2.3.0/index.min.js"></script>
     <style>
         :root { --primary: #0c322c; --secondary: #30ba78; --bg: #f8fafc; --text: #334155; --white: #ffffff; --border: #e2e8f0; --wrong: #ef4444; }
         * { box-sizing: border-box; outline: none; }
@@ -138,7 +114,7 @@ function startExam(examId) {
         .q-tag { display: inline-block; background: #e0f2fe; color: #0369a1; padding: 4px 10px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; margin-bottom: 15px; }
         .q-text { font-size: 1.35rem; font-weight: 600; color: #0f172a; margin-bottom: 30px; line-height: 1.4; }
         
-        /* OPTIONS (SINGLE/MULTI) */
+        /* OPTIONS */
         .opt-list { display: flex; flex-direction: column; gap: 10px; }
         .opt-btn { background: white; border: 2px solid var(--border); padding: 15px 20px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; transition: all 0.2s; font-size: 1rem; }
         .opt-btn:hover:not(.disabled) { border-color: #94a3b8; background: #f8fafc; }
@@ -150,20 +126,9 @@ function startExam(examId) {
         .drag-container { display: flex; gap: 20px; flex-wrap: wrap; }
         .drag-col { flex: 1; min-width: 280px; }
         .drag-header { font-weight: 700; color: #64748b; margin-bottom: 10px; text-transform: uppercase; font-size: 0.8rem; }
-        .drop-zone { 
-            background: #f1f5f9; 
-            border: 2px dashed #cbd5e1; 
-            border-radius: 8px; 
-            min-height: 250px; 
-            padding: 15px; 
-            transition: background 0.2s;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
+        .drop-zone { background: #f1f5f9; border: 2px dashed #cbd5e1; border-radius: 8px; min-height: 250px; padding: 15px; transition: background 0.2s; display: flex; flex-direction: column; gap: 10px; }
         .drop-zone.drag-over { background: #dcfce7; border-color: var(--secondary); }
         .drag-item { background: white; padding: 12px; margin-bottom: 8px; border-radius: 6px; border: 1px solid #cbd5e1; border-left: 4px solid var(--secondary); cursor: grab; font-weight: 500; box-shadow: 0 1px 2px rgba(0,0,0,0.05); user-select: none; }
-        .drag-item:active { cursor: grabbing; }
 
         /* MATCH SPECIFIC */
         .match-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 10px; align-items: center; }
@@ -174,7 +139,7 @@ function startExam(examId) {
         .input-fill { width: 100%; padding: 15px; font-size: 1.1rem; border: 2px solid var(--border); border-radius: 8px; font-family: 'Consolas', monospace; }
         .input-fill:focus { border-color: var(--secondary); }
 
-        /* FOOTER & FEEDBACK */
+        /* FEEDBACK */
         .feedback { margin-top: 25px; padding: 20px; border-radius: 8px; display: none; animation: fadeIn 0.3s; }
         .feedback.correct { background: #dcfce7; border: 1px solid #bbf7d0; color: #14532d; }
         .feedback.wrong { background: #fee2e2; border: 1px solid #fecaca; color: #991b1b; }
@@ -186,25 +151,14 @@ function startExam(examId) {
         .btn-pri { background: var(--primary); color: white; }
         .btn-pri:disabled { opacity: 0.5; cursor: not-allowed; }
 
-        @media (max-width: 600px) {
-            .drag-container { flex-direction: column; }
-            .match-row { grid-template-columns: 1fr; }
-        }
-        /* HOTSPOT / IMAGEN */
+        @media (max-width: 600px) { .drag-container { flex-direction: column; } .match-row { grid-template-columns: 1fr; } }
+        
         .hotspot-container { position: relative; display: inline-block; max-width: 100%; overflow: hidden; border-radius: 8px; border: 2px solid var(--border); cursor: crosshair; }
         .hotspot-img { display: block; width: 100%; height: auto; user-select: none; }
-        .hotspot-pin { 
-            position: absolute; width: 30px; height: 30px; 
-            background: var(--secondary); border: 2px solid white; 
-            border-radius: 50%; box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-            transform: translate(-50%, -50%); 
-            pointer-events: none; transition: top 0.2s, left 0.2s;
-            display: none; 
-            justify-content: center; align-items: center; font-size: 1.2rem;
-        }
+        .hotspot-pin { position: absolute; width: 30px; height: 30px; background: var(--secondary); border: 2px solid white; border-radius: 50%; box-shadow: 0 4px 6px rgba(0,0,0,0.3); transform: translate(-50%, -50%); pointer-events: none; transition: top 0.2s, left 0.2s; display: none; justify-content: center; align-items: center; font-size: 1.2rem; }
         .hotspot-pin.active { display: flex; }
 
-        /* NUEVOS ESTILOS DE LAS V-CARDS */
+        /* ESTILOS DE LAS TARJETAS */
         .vcard-grid { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; margin-top: 20px; padding: 10px; }
         .col-card { flex: 1; min-width: 280px; max-width: 380px; text-align: left; }
         .exam-vcard { background: var(--white); border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); border: 1px solid var(--border); padding: 22px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; min-height: 280px; transition: transform 0.2s ease, box-shadow 0.2s ease; }
@@ -224,7 +178,6 @@ function startExam(examId) {
     <header>
         <h1>SUSE Certification Simulator</h1>
         <div id="timer-display" style="font-family: monospace; font-size: 1.2rem; background: rgba(255,255,255,0.2); padding: 5px 10px; border-radius: 5px;">90:00</div>
-        
         <div class="status-badge"><span id="curr-q">0</span> / <span id="total-q">0</span></div>
     </header>
     <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
@@ -233,16 +186,13 @@ function startExam(examId) {
         <div id="start-screen" class="screen active center-screen">
             <h2 style="margin-bottom: 5px; font-size: 1.8rem; color: var(--primary)">Exam Simulation</h2>
             <p style="color: #64748b; margin-bottom: 25px; font-size: 0.95rem;">Selecciona tu certificación para iniciar el entorno de test.</p>
-            
             <div id="exams-grid" class="vcard-grid"></div>
         </div>
 
         <div id="quiz-screen" class="screen">
             <div class="q-tag" id="q-type">TYPE</div>
             <div class="q-text" id="q-text">Loading...</div>
-
             <div id="render-area"></div>
-
             <div id="feedback" class="feedback"></div>
         </div>
 
@@ -259,13 +209,7 @@ function startExam(examId) {
 
     <footer id="footer" style="display:none;">
         <button class="nav-btn btn-sec" id="btn-prev" onclick="quiz.prev()" disabled>Previous</button>
-
-        <button class="nav-btn btn-sec" 
-                style="color: #ef4444; border: 1px solid #ef4444; margin: 0 10px;" 
-                onclick="if(confirm('Are you sure? Unanswered questions will count as WRONG.')) quiz.finish()">
-            🏁 Finish Now
-        </button>
-
+        <button class="nav-btn btn-sec" style="color: #ef4444; border: 1px solid #ef4444; margin: 0 10px;" onclick="if(confirm('Are you sure? Unanswered questions will count as WRONG.')) quiz.finish()">🏁 Finish Now</button>
         <div>
             <button class="nav-btn btn-pri" id="btn-check" onclick="quiz.check()">Submit Answer</button>
             <button class="nav-btn btn-pri" id="btn-next" onclick="quiz.next()" style="display:none;">Next Question</button>
@@ -274,8 +218,9 @@ function startExam(examId) {
 </div>
 
 <script> 
-    window.availableExams = []; 
+    // Inicialización limpia de variables nativas
     window.examData = []; 
+    window.availableExams = [];
 
     window.loadTopic = function(name, questions) {
         questions.forEach(q => {
@@ -284,11 +229,42 @@ function startExam(examId) {
         });
         console.log(`Cargado: ${name} (${questions.length} preguntas)`);
     };
+
+    // 🚀 TU ALMACÉN DE EXÁMENES AISLADO (Añadir certificaciones aquí abajo no rompe nada)
+    window.availableExams = [
+        {
+            id: "SCA_SLES_15",
+            title: "SUSE Certified Administrator",
+            subtitle: "SCA in SLES 15 (050-754)",
+            description: "Administración básica, soporte del sistema operativo, gestión de almacenamiento inicial con Btrfs/XFS, redes básicas y troubleshooting.",
+            color: "#0c322c", 
+            questions: 70, 
+            time: "90 min", 
+            passingScore: "70%",
+            folder: "db/201/",
+            files: [
+                "topic_02.js", "topic_03.js", "topic_04.js", "topic_05.js", "topic_06.js", 
+                "topic_07.js", "topic_08.js", "topic_09.js", "topic_10.js", "topic_11.js", 
+                "topic_12.js", "topic_13.js", "topic_14.js", "topic_15.js", "topic_16.js", 
+                "topic_17.js", "topic_18.js"
+            ]
+        },
+        {
+            id: "SCE_SLES_15",
+            title: "SUSE Certified Engineer",
+            subtitle: "SCE in SLES 15 (050-755) - SLE301",
+            description: "Arquitectura avanzada, despliegues masivos desatendidos con AutoYaST, almacenamiento enterprise (Multipath) y endurecimiento de seguridad (AppArmor/auditd).",
+            color: "#1e3a8a", 
+            questions: 70, 
+            time: "90 min", 
+            passingScore: "70%",
+            folder: "db/301/",
+            files: [
+                "section1.js" // Tu fichero traducido en inglés
+            ]
+        }
+    ];
 </script>
-
-<script src="db/exams_index.js"></script>
-
-<script>console.log("Infraestructura base del simulador lista. Esperando selección de examen...");</script>
 
 <script>
 // =============================================================================
@@ -303,7 +279,7 @@ const quiz = {
 
     start(mode = 'standard') {
         if (!window.examData || window.examData.length === 0) {
-            alert("Error: No questions loaded. Check your 'db' folder.");
+            alert("Error: No questions loaded.");
             return;
         }
 
@@ -338,7 +314,6 @@ const quiz = {
         }
 
         this.list = finalSelection.sort(() => Math.random() - 0.5);
-
         this.idx = 0;
         this.answers = {};
         clearInterval(this.timer);
@@ -422,20 +397,15 @@ const quiz = {
             if(prevAns) btn.classList.add('disabled');
 
             let isChecked = safeUserSel.includes(opt.originalIndex);
-            
-            btn.innerHTML = `<input type="${isMulti ? 'checkbox' : 'radio'}" name="opt" 
-                            data-orig="${opt.originalIndex}" 
-                            ${isChecked ? 'checked' : ''} ${prevAns ? 'disabled' : ''}> ${opt.text || ''}`;
-            
+            btn.innerHTML = `<input type="${isMulti ? 'checkbox' : 'radio'}" name="opt" data-orig="${opt.originalIndex}" ${isChecked ? 'checked' : ''} ${prevAns ? 'disabled' : ''}> ${opt.text || ''}`;
             if(isChecked) btn.classList.add('selected');
 
             if(!prevAns) {
                 btn.onclick = (e) => {
                     const inp = btn.querySelector('input');
                     if(e.target !== inp) {
-                        if(isMulti) {
-                            inp.checked = !inp.checked;
-                        } else { 
+                        if(isMulti) { inp.checked = !inp.checked; } 
+                        else { 
                             div.querySelectorAll('input').forEach(x => x.checked = false);
                             div.querySelectorAll('.opt-btn').forEach(x => x.classList.remove('selected'));
                             inp.checked = true; 
@@ -453,23 +423,13 @@ const quiz = {
     renderFill(q, container, prevAns) {
         container.innerHTML = '';
         const inp = document.createElement('input'); 
-        inp.type = 'text'; 
-        inp.className = 'input-fill';
-        inp.placeholder = 'Type your answer here...';
-        inp.autocomplete = 'off';
+        inp.type = 'text'; inp.className = 'input-fill'; inp.placeholder = 'Type your answer here...'; inp.autocomplete = 'off';
 
-        if (prevAns) { 
-            inp.value = (prevAns.userVal !== undefined && prevAns.userVal !== null) ? prevAns.userVal : ''; 
-            inp.disabled = true; 
-        } else {
-            inp.value = '';
-            inp.disabled = false;
-        }
+        if (prevAns) { inp.value = prevAns.userVal || ''; inp.disabled = true; } 
+        else { inp.value = ''; inp.disabled = false; }
         
         container.appendChild(inp);
-        if (!prevAns) {
-            setTimeout(() => { if(document.body.contains(inp)) inp.focus(); }, 60);
-        }
+        if (!prevAns) { setTimeout(() => { if(document.body.contains(inp)) inp.focus(); }, 60); }
     },
 
     renderOrder(q, container, prevAns) {
@@ -510,36 +470,18 @@ const quiz = {
     renderMatch(q, container, prevAns) {
         const grid = document.createElement('div');
         const userMatches = (prevAns && prevAns.matches) ? prevAns.matches : {}; 
-        
         if (!q.pairs || !Array.isArray(q.pairs)) return;
 
         q.pairs.forEach(p => {
-            const row = document.createElement('div'); 
-            row.className = 'match-row';
-            
-            const term = document.createElement('div'); 
-            term.className = 'match-static'; 
-            term.innerText = p.term;
-            
-            const slot = document.createElement('div'); 
-            slot.className = 'match-drop drop-zone'; 
-            slot.dataset.term = p.term;
+            const row = document.createElement('div'); row.className = 'match-row';
+            const term = document.createElement('div'); term.className = 'match-static'; term.innerText = p.term;
+            const slot = document.createElement('div'); slot.className = 'match-drop drop-zone'; slot.dataset.term = p.term;
             
             if(prevAns) {
                 const userVal = userMatches[p.term] || 'No respondido';
-                const filled = document.createElement('div'); 
-                filled.className = 'drag-item'; 
-                filled.innerText = userVal; 
-                filled.style.cursor = 'default';
-                filled.style.opacity = '0.9';
-                
-                if (userVal === p.def) {
-                    filled.style.borderLeft = '4px solid #16a34a';
-                    filled.style.background = '#f0fdf4';
-                } else {
-                    filled.style.borderLeft = '4px solid #dc2626';
-                    filled.style.background = '#fef2f2';
-                }
+                const filled = document.createElement('div'); filled.className = 'drag-item'; filled.innerText = userVal; filled.style.cursor = 'default'; filled.style.opacity = '0.9';
+                if (userVal === p.def) { filled.style.borderLeft = '4px solid #16a34a'; filled.style.background = '#f0fdf4'; } 
+                else { filled.style.borderLeft = '4px solid #dc2626'; filled.style.background = '#fef2f2'; }
                 slot.appendChild(filled);
             }
             
@@ -547,8 +489,7 @@ const quiz = {
                 slot.ondragover = e => { e.preventDefault(); slot.classList.add('drag-over'); };
                 slot.ondragleave = () => slot.classList.remove('drag-over');
                 slot.ondrop = e => {
-                    e.preventDefault(); 
-                    slot.classList.remove('drag-over');
+                    e.preventDefault(); slot.classList.remove('drag-over');
                     const txt = e.dataTransfer.getData('text/plain');
                     if(slot.children.length === 0) {
                         const el = document.querySelector(`.pool-item[data-val="${txt}"]`); 
@@ -556,31 +497,21 @@ const quiz = {
                     }
                 };
             }
-            row.appendChild(term); 
-            row.appendChild(slot); 
-            grid.appendChild(row);
+            row.appendChild(term); row.appendChild(slot); grid.appendChild(row);
         });
-        
         container.appendChild(grid);
         
         if(!prevAns) {
             const pool = document.createElement('div'); 
             pool.style.marginTop = '20px'; pool.style.display = 'flex'; pool.style.gap = '10px'; pool.style.flexWrap = 'wrap'; pool.className = 'drop-zone';
-            
             q.pairs.map(p => p.def).sort(() => Math.random() - 0.5).forEach(def => {
-                const el = document.createElement('div'); 
-                el.className = 'drag-item pool-item';
-                el.draggable = true; el.innerText = def; el.dataset.val = def;
-                el.ondragstart = e => e.dataTransfer.setData('text/plain', def); 
-                pool.appendChild(el);
+                const el = document.createElement('div'); el.className = 'drag-item pool-item'; el.draggable = true; el.innerText = def; el.dataset.val = def;
+                el.ondragstart = e => e.dataTransfer.setData('text/plain', def); pool.appendChild(el);
             });
-            
             pool.ondragover = e => e.preventDefault();
             pool.ondrop = e => { 
-                e.preventDefault(); 
-                const txt = e.dataTransfer.getData('text/plain'); 
-                const el = document.querySelector(`.pool-item[data-val="${txt}"]`); 
-                if(el) pool.appendChild(el); 
+                e.preventDefault(); const txt = e.dataTransfer.getData('text/plain'); 
+                const el = document.querySelector(`.pool-item[data-val="${txt}"]`); if(el) pool.appendChild(el); 
             };
             container.appendChild(pool);
         }
@@ -606,62 +537,36 @@ const quiz = {
     },
 
     check() {
-        const q = this.list[this.idx]; 
-        let isCorrect = false; 
-        let dataToSave = {};
+        const q = this.list[this.idx]; let isCorrect = false; let dataToSave = {};
         const questionType = String(q.type).toUpperCase().trim();
 
         if(questionType === 'SINGLE') {
             const selectedInp = document.querySelector('input[name="opt"]:checked');
-            let s = -1;
-            if(selectedInp) {
-                s = parseInt(selectedInp.dataset.orig);
-                if(q.options[s].correct) isCorrect = true;
-            }
+            let s = -1; if(selectedInp) { s = parseInt(selectedInp.dataset.orig); if(q.options[s].correct) isCorrect = true; }
             dataToSave = { userSel: [s] };
         } 
         else if(questionType === 'MULTI') {
             const inputs = document.querySelectorAll('input[name="opt"]');
-            let userSel = []; 
-            let allGood = true;
-
+            let userSel = []; let allGood = true;
             inputs.forEach((inp) => {
-                const origIdx = parseInt(inp.dataset.orig);
-                const isChecked = inp.checked;
-                
-                if(isChecked) userSel.push(origIdx);
-                if(isChecked !== q.options[origIdx].correct) allGood = false;
+                const origIdx = parseInt(inp.dataset.orig); const isChecked = inp.checked;
+                if(isChecked) userSel.push(origIdx); if(isChecked !== q.options[origIdx].correct) allGood = false;
             });
-
-            if(userSel.length > 0 && allGood) isCorrect = true;
-            dataToSave = { userSel };
+            if(userSel.length > 0 && allGood) isCorrect = true; dataToSave = { userSel };
         }
         else if(questionType === 'FILL') {
-            const inputEl = document.querySelector('.input-fill');
-            const val = inputEl ? inputEl.value.trim() : '';
-            
-            if(q.validAnswers && q.validAnswers.some(ans => ans.toLowerCase() === val.toLowerCase())) {
-                isCorrect = true;
-            } 
-            else if (q.answer && q.answer.toLowerCase() === val.toLowerCase()) {
-                isCorrect = true;
-            }
+            const inputEl = document.querySelector('.input-fill'); const val = inputEl ? inputEl.value.trim() : '';
+            if(q.validAnswers && q.validAnswers.some(ans => ans.toLowerCase() === val.toLowerCase())) { isCorrect = true; } 
+            else if (q.answer && q.answer.toLowerCase() === val.toLowerCase()) { isCorrect = true; }
             dataToSave = { userVal: val };
         }
         else if(questionType === 'MATCHING') {
-            const slots = document.querySelectorAll('.match-drop'); 
-            let hits = 0; 
-            let m = {}; 
-            
+            const slots = document.querySelectorAll('.match-drop'); let hits = 0; let m = {}; 
             if (slots.length > 0) {
                 slots.forEach(s => { 
                     if(s.children.length > 0) { 
-                        const txt = s.children[0].innerText; 
-                        const termName = s.dataset.term;
-                        m[termName] = txt; 
-                        
-                        const pair = q.pairs.find(p => p.term === termName); 
-                        if(pair && pair.def === txt) hits++; 
+                        const txt = s.children[0].innerText; const termName = s.dataset.term; m[termName] = txt; 
+                        const pair = q.pairs.find(p => p.term === termName); if(pair && pair.def === txt) hits++; 
                     } 
                 });
                 if(hits === q.pairs.length) isCorrect = true;
@@ -669,29 +574,19 @@ const quiz = {
             dataToSave = { matches: m };
         }
         else if(questionType === 'ORDER') {
-            const el = document.getElementById('drag-tgt'); 
-            const current = el ? [...el.children].map(c => c.innerText) : [];
-            if(JSON.stringify(current) === JSON.stringify(q.correct)) isCorrect = true; 
-            dataToSave = { userOrder: current };
+            const el = document.getElementById('drag-tgt'); const current = el ? [...el.children].map(c => c.innerText) : [];
+            if(JSON.stringify(current) === JSON.stringify(q.correct)) isCorrect = true; dataToSave = { userOrder: current };
         }
         else if(questionType === 'HOTSPOT') {
             const area = document.querySelector('.hotspot-container');
             if(area) { 
-                const userX = parseFloat(area.dataset.x || -999); 
-                const userY = parseFloat(area.dataset.y || -999);
-                
-                if (q.target.xMin !== undefined) {
-                    if(userX >= q.target.xMin && userX <= q.target.xMax && userY >= q.target.yMin && userY <= q.target.yMax) isCorrect = true;
-                } else {
-                    if(Math.abs(userX - q.target.x) < 12 && Math.abs(userY - q.target.y) < 12) isCorrect = true;
-                }
+                const userX = parseFloat(area.dataset.x || -999); const userY = parseFloat(area.dataset.y || -999);
+                if (q.target.xMin !== undefined) { if(userX >= q.target.xMin && userX <= q.target.xMax && userY >= q.target.yMin && userY <= q.target.yMax) isCorrect = true; } 
+                else { if(Math.abs(userX - q.target.x) < 12 && Math.abs(userY - q.target.y) < 12) isCorrect = true; }
                 dataToSave = { x: userX, y: userY }; 
             }
         }
-
-        this.answers[this.idx] = { isCorrect, ...dataToSave }; 
-        this.showFeedback(isCorrect, q.rationale); 
-        this.load();
+        this.answers[this.idx] = { isCorrect, ...dataToSave }; this.showFeedback(isCorrect, q.rationale); this.load();
     },
 
     showFeedback(isCorrect, text) {
@@ -710,79 +605,37 @@ const quiz = {
         document.getElementById('footer').style.display = 'none';
 
         const stats = {}; 
-        
         this.list.forEach((q, i) => {
-            const ans = this.answers[i];
-            const topic = q.topic || "Unknown";
-            
+            const ans = this.answers[i]; const topic = q.topic || "Unknown";
             if (!stats[topic]) stats[topic] = { total: 0, correct: 0 };
-            
-            stats[topic].total++;
-            if (ans && ans.isCorrect) stats[topic].correct++;
+            stats[topic].total++; if (ans && ans.isCorrect) stats[topic].correct++;
         });
 
         const totalQ = this.list.length;
         const totalCorrect = Object.values(this.answers).filter(a => a.isCorrect).length;
         const totalPct = Math.round((totalCorrect / totalQ) * 100);
-
         document.getElementById('final-score').innerText = totalPct + '%';
         
-        let tableHTML = `
-            <div style="margin-top:30px; text-align:left; max-height:300px; overflow-y:auto; border:1px solid #e2e8f0; border-radius:8px;">
-            <table style="width:100%; border-collapse:collapse; font-size:0.9rem;">
-                <tr style="background:#f1f5f9; position:sticky; top:0;">
-                    <th style="padding:10px; border-bottom:1px solid #cbd5e1;">Topic</th>
-                    <th style="padding:10px; border-bottom:1px solid #cbd5e1; text-align:center;">Score</th>
-                    <th style="padding:10px; border-bottom:1px solid #cbd5e1; text-align:center;">%</th>
-                </tr>
-        `;
-
+        let tableHTML = `<div style="margin-top:30px; text-align:left; max-height:300px; overflow-y:auto; border:1px solid #e2e8f0; border-radius:8px;"><table style="width:100%; border-collapse:collapse; font-size:0.9rem;"><tr style="background:#f1f5f9; position:sticky; top:0;"><th style="padding:10px; border-bottom:1px solid #cbd5e1;">Topic</th><th style="padding:10px; border-bottom:1px solid #cbd5e1; text-align:center;">Score</th><th style="padding:10px; border-bottom:1px solid #cbd5e1; text-align:center;">%</th></tr>`;
         Object.keys(stats).sort().forEach(t => {
-            const s = stats[t];
-            const pct = Math.round((s.correct / s.total) * 100);
-            const color = pct >= 70 ? '#16a34a' : '#dc2626';
-            
-            tableHTML += `
-                <tr style="border-bottom:1px solid #f1f5f9;">
-                    <td style="padding:8px 10px;">${t}</td>
-                    <td style="padding:8px 10px; text-align:center;">${s.correct}/${s.total}</td>
-                    <td style="padding:8px 10px; text-align:center; color:${color}; font-weight:bold;">${pct}%</td>
-                </tr>
-            `;
+            const s = stats[t]; const pct = Math.round((s.correct / s.total) * 100); const color = pct >= 70 ? '#16a34a' : '#dc2626';
+            tableHTML += `<tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:8px 10px;">${t}</td><td style="padding:8px 10px; text-align:center;">${s.correct}/${s.total}</td><td style="padding:8px 10px; text-align:center; color:${color}; font-weight:bold;">${pct}%</td></tr>`;
         });
         tableHTML += `</table></div>`;
 
         const downloadBtn = `<button onclick="quiz.downloadCSV()" class="nav-btn btn-sec" style="margin-top:15px; width:100%; border:1px solid #cbd5e1;">📥 Download Failed Questions Report</button>`;
-
         const msgDiv = document.getElementById('final-msg');
-        if (forced) {
-             msgDiv.innerHTML = `<strong style="color:var(--wrong)">TIME UP!</strong><br>${tableHTML}${downloadBtn}`;
-        } else {
-             msgDiv.innerHTML = `<strong>${totalPct >= 70 ? 'PASSED!' : 'FAILED'}</strong><br>${tableHTML}${downloadBtn}`;
-        }
+        msgDiv.innerHTML = `<strong>${totalPct >= 70 ? 'PASSED!' : 'FAILED'}</strong><br>${tableHTML}${downloadBtn}`;
     },
 
     downloadCSV() {
-        let csvContent = "data:text/csv;charset=utf-8,\uFEFF"; 
-        csvContent += "Topic,Question,Result\n";
-
+        let csvContent = "data:text/csv;charset=utf-8,\uFEFFTopic,Question,Result\n";
         this.list.forEach((q, i) => {
-            const ans = this.answers[i];
-            const isCorrect = ans && ans.isCorrect;
-            const status = isCorrect ? "CORRECT" : "WRONG";
-            const topic = (q.topic || "General").replace(/,/g, ""); 
-            const text = q.text.replace(/,/g, " ").replace(/\n/g, " "); 
-
+            const ans = this.answers[i]; const status = ans && ans.isCorrect ? "CORRECT" : "WRONG";
+            const topic = (q.topic || "General").replace(/,/g, ""); const text = q.text.replace(/,/g, " ").replace(/\n/g, " ");
             csvContent += `"${topic}","${text}","${status}"\n`;
         });
-
-        const encodedUri = encodeURI(csvContent);
-        const link = document.createElement("a");
-        link.setAttribute("href", encodedUri);
-        link.setAttribute("download", "SCA_Exam_Report.csv");
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+        const encodedUri = encodeURI(csvContent); const link = document.createElement("a"); link.setAttribute("href", encodedUri); link.setAttribute("download", "Exam_Report.csv"); document.body.appendChild(link); link.click(); document.body.removeChild(link);
     }
 };
 </script>
