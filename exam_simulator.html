@@ -3,7 +3,89 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SCA SUSE 15 - Simulator Pro</title>
+    <title>SUSE Simulator Pro</title>
+    <script>
+        // 1. Base de datos de las certificaciones disponibles
+        const availableExams = [
+            {
+                id: "SCA_SLES_15",
+                title: "SUSE Certified Administrator",
+                subtitle: "SCA in SLES 15 (050-754)",
+                description: "Administración básica, soporte del sistema operativo, gestión de almacenamiento inicial con Btrfs/XFS, redes básicas y troubleshooting.",
+                color: "#0c322c", // Mantenemos tu color corporativo verde oscuro
+                questions: 60, 
+                time: "60 min", 
+                passingScore: "70%"
+            },
+            {
+                id: "SCE_SLES_15",
+                title: "SUSE Certified Engineer",
+                subtitle: "SCE in SLES 15 (050-755) - SLE301",
+                description: "Arquitectura avanzada, despliegues masivos desatendidos con AutoYaST, almacenamiento enterprise (Multipath) y endurecimiento de seguridad (AppArmor/auditd).",
+                color: "#1e3a8a", // Azul oscuro para diferenciar el nivel profesional
+                questions: 70, 
+                time: "90 min", 
+                passingScore: "70%"
+            }
+        ];
+
+        // 2. Función que dibuja las v-cards dinámicamente al cargar la web
+        function initExamSelector() {
+            const grid = document.getElementById('exams-grid');
+            if (!grid) return; // Salvaguarda por si el DOM no está listo
+            
+            grid.innerHTML = ''; 
+
+            availableExams.forEach(exam => {
+                const cardHtml = `
+                    <div class="col-card">
+                        <div class="exam-vcard" style="border-top: 6px solid ${exam.color};" onclick="startExam('${exam.id}')">
+                            <div class="vcard-body">
+                                <span class="vcard-subtitle">${exam.subtitle}</span>
+                                <h3 class="vcard-title">${exam.title}</h3>
+                                <p class="vcard-desc">${exam.description}</p>
+                            </div>
+                            <div class="vcard-footer">
+                                <div class="stat-box">
+                                    <span class="stat-label">Preguntas</span>
+                                    <span class="stat-val">${exam.questions}</span>
+                                </div>
+                                <div class="stat-box">
+                                    <span class="stat-label">Tiempo</span>
+                                    <span class="stat-val">${exam.time}</span>
+                                </div>
+                                <div class="stat-box">
+                                    <span class="stat-label">Corte</span>
+                                    <span class="stat-val">${exam.passingScore}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                grid.innerHTML += cardHtml;
+            });
+        }
+
+        // 3. Controlador de clicks para cambiar de pantalla
+        function startExam(examId) {
+            console.log("Cargando el examen seleccionado: " + examId);
+            
+            // Aquí guardamos el examen seleccionado globalmente para que tu simulador sepa qué preguntas usar
+            window.selectedExamType = examId; 
+
+            // Ocultamos la pantalla del selector y mostramos tu contenedor de preguntas
+            document.getElementById('welcome-screen').style.display = 'none';
+            document.getElementById('quiz-screen').style.display = 'block';
+            
+            // Si tu función actual para arrancar el test se llama por ejemplo 'initQuiz()', la lanzas aquí:
+            if (typeof initQuiz === "function") {
+                initQuiz();
+            }
+        }
+
+        // 4. Hook para arrancar el selector de tarjetas automáticamente al abrir la web
+        document.addEventListener("DOMContentLoaded", initExamSelector);
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/mobile-drag-drop@2.3.0/index.min.js"></script>
     <style>
         :root { --primary: #0c322c; --secondary: #30ba78; --bg: #f8fafc; --text: #334155; --white: #ffffff; --border: #e2e8f0; --wrong: #ef4444; }
