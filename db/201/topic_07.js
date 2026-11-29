@@ -233,8 +233,8 @@ window.loadTopic("07 Standard Permissions", [
         rationale: "Syntax: chown user:group file." 
     },
     { 
-        type: "SINGLE", 
-        text: "Which command recursively changes permissions for a directory and all its contents?", 
+        type: "MULTI", 
+        text: "Which commands recursively change permissions for a directory and all its contents? (Select 2 options)", 
         options: [
             {text: "chmod -r", correct: false},
             {text: "chmod -R", correct: true},
@@ -407,7 +407,7 @@ window.loadTopic("07 Standard Permissions", [
         rationale: "<b>Why A is correct:</b> The first character in the permissions string of <code>ls -l</code> identifies the file type:<br><ul><li><b>c:</b> Character device (handles data as a stream of bytes).</li><li><b>b:</b> Block device (handles data in blocks, like hard drives).</li><li><b>-:</b> Regular file.</li><li><b>l:</b> Symbolic link.</li></ul><br><b>/dev/null</b> is a special character device (often called the 'bit bucket') that discards everything written to it and returns EOF on reads."
     },
     {
-        type: "MULTIPLE",
+        type: "MULTI",
         text: "For programs to leverage PolKit they are split into two separate processes. Which statements below are true regarding these two PolKit processes? (Choose two)",
         options: [
             { text: "The Policy Agent process runs in the System Context.", correct: false },
@@ -474,6 +474,46 @@ window.loadTopic("07 Standard Permissions", [
         ], 
         rationale: "The <b>SUID (Set Owner User ID)</b> permission bit causes an executable file to run with the security privileges of the <b>file's owner</b> rather than the privileges of the user who is interacting with the terminal shell. A common example is the `/usr/bin/passwd` command: it is owned by `root`, so when an unprivileged user executes it, the running process gains root-level access to safely alter `/etc/shadow`. If the owner has execution bits active, SUID shows up as a lowercase `s` in the owner field.<br><br><a href='https://documentation.suse.com/sles/15-SP5/html/SLES-all/cha-security-acls.html' target='_blank'>📚 SUSE Docs: Special File Bits</a>" 
     },
-
-
+    {
+        type: "SINGLE",
+        text: "When inspecting a file with ls -l, you see the permission string '-rwSr--r--'. What does the uppercase 'S' in the owner execute position indicate?",
+        options: [
+            {text: "The SUID bit is set, but the file owner does not have execute permission", correct: true},
+            {text: "The SUID bit is set and the file owner has full execute permission", correct: false},
+            {text: "The Sticky Bit is set on the file for the owner", correct: false},
+            {text: "An extended ACL is restricting owner execution", correct: false}
+        ],
+        rationale: "A lowercase <b>s</b> indicates SUID/SGID plus the underlying execute bit is set; an uppercase <b>S</b> indicates that the SUID (or SGID) bit is set without the corresponding execute permission bit."
+    },
+    {
+        type: "SINGLE",
+        text: "Which command removes all extended Access Control List (ACL) entries from /srv/data/report.txt while preserving its standard base permissions?",
+        options: [
+            {text: "setfacl -b /srv/data/report.txt", correct: true},
+            {text: "setfacl -x /srv/data/report.txt", correct: false},
+            {text: "chmod -a /srv/data/report.txt", correct: false},
+            {text: "getfacl --clear /srv/data/report.txt", correct: false}
+        ],
+        rationale: "The <b>setfacl -b</b> (<b>--remove-all</b>) option strips all extended ACL entries from a file or directory, leaving only the standard POSIX owner, group, and other base permissions."
+    },
+    {
+        type: "FILL",
+        text: "Enter the command used to display the extended Access Control List (ACL) entries of the directory /srv/shared.",
+        answer: "getfacl /srv/shared",
+        validAnswers: [
+            "getfacl /srv/shared"
+        ],
+        rationale: "<b>getfacl</b> prints the file name, owner, group, and all base and extended (including default) POSIX ACL entries for the specified path."
+    },
+    {
+        type: "MATCHING",
+        text: "Match each special permission or ACL command to its exact effect.",
+        pairs: [
+            {term: "chmod 2770 /srv/team", def: "Sets the SGID bit so new files inherit the directory group owner"},
+            {term: "chmod 1777 /srv/drop", def: "Sets the Sticky Bit so only file owners or root can delete files"},
+            {term: "setfacl -m u:tux:rw file", def: "Grants read and write ACL permissions to user tux on file"},
+            {term: "setfacl -x g:devs file", def: "Removes the extended ACL entry for group devs from file"}
+        ],
+        rationale: "Octal prefix <b>2</b> sets SGID, octal prefix <b>1</b> sets the Sticky Bit, <b>setfacl -m</b> adds or modifies an ACL entry, and <b>setfacl -x</b> removes a specific ACL entry."
+    }
 ]);

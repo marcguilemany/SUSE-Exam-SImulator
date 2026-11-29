@@ -167,5 +167,54 @@ window.loadTopic("13 Storage Management Fundamentals", [
         ], 
         rationale: "In Linux device naming conventions, non-volatile memory express devices follow a specific structural nomenclature: <b>`/dev/nvme<controller>n<namespace>`</b>. Therefore, the first NVMe disk (Namespace 1) attached to the first NVMe controller (Controller 0) is represented as <b>`/dev/nvme0n1`</b>. To display the internal partition table structure using the `parted` utility non-interactively, you must pass the device path followed by the sub-command <b>`print`</b> (as `show` is not a valid subcommand in parted).<br><br><a href='https://documentation.suse.com/sles/15-SP5/html/SLES-all/cha-filesystems.html' target='_blank'>📚 SUSE Docs: NVMe Device Naming</a>" 
     },
-    
+    {
+        type: "SINGLE",
+        text: "After adding a new entry to /etc/fstab, which command mounts all unmounted filesystems defined in /etc/fstab (except those marked with noauto) to verify the syntax?",
+        options: [
+            {text: "mount -a", correct: true},
+            {text: "mount --reload", correct: false},
+            {text: "fstab --apply", correct: false},
+            {text: "lsblk -m", correct: false}
+        ],
+        rationale: "Running <b>mount -a</b> mounts every filesystem listed in <b>/etc/fstab</b> that is not already mounted and does not carry the <b>noauto</b> option, immediately revealing any syntax or UUID errors before a reboot."
+    },
+    {
+        type: "SINGLE",
+        text: "Which command formats the partition /dev/sdb1 with an XFS filesystem?",
+        options: [
+            {text: "mkfs.xfs /dev/sdb1", correct: true},
+            {text: "xfs_format /dev/sdb1", correct: false},
+            {text: "parted /dev/sdb1 format xfs", correct: false},
+            {text: "mount -t xfs --create /dev/sdb1", correct: false}
+        ],
+        rationale: "<b>mkfs.xfs /dev/sdb1</b> (or <b>mkfs -t xfs /dev/sdb1</b>) initializes an XFS filesystem on the target block device."
+    },
+    {
+        type: "MULTI",
+        text: "Which two statements accurately contrast GPT (GUID Partition Table) with MBR (Master Boot Record) partitioning on SLES 15? (Select 2 options)",
+        options: [
+            {text: "GPT supports disks larger than 2 TiB, whereas MBR is limited to 2 TiB", correct: true},
+            {text: "GPT supports up to 128 primary partitions by default without requiring extended or logical partitions", correct: true},
+            {text: "MBR stores a backup copy of the partition table at the end of the disk, whereas GPT does not", correct: false},
+            {text: "GPT can only be used with ext4 filesystems and does not support XFS or Btrfs", correct: false}
+        ],
+        rationale: "GPT overcomes MBR's 2 TiB disk size ceiling and 4-primary-partition limit by supporting 64-bit LBA addressing, up to 128 partitions by default, and a redundant backup header at the end of the disk."
+    },
+    {
+        type: "ORDER",
+        text: "Place the steps in the correct order to provision a newly attached disk (/dev/sdb) as a persistent XFS filesystem mounted at /data.",
+        items: [
+            "Create a partition table and partition on /dev/sdb using parted",
+            "Format /dev/sdb1 with mkfs.xfs /dev/sdb1",
+            "Create the /data directory and add the UUID entry to /etc/fstab",
+            "Run mount -a and verify the mount with df -h"
+        ],
+        correct: [
+            "Create a partition table and partition on /dev/sdb using parted",
+            "Format /dev/sdb1 with mkfs.xfs /dev/sdb1",
+            "Create the /data directory and add the UUID entry to /etc/fstab",
+            "Run mount -a and verify the mount with df -h"
+        ],
+        rationale: "A new raw disk must first be partitioned, then formatted with a filesystem, then configured with a mount point and persistent <b>/etc/fstab</b> entry, and finally mounted and verified with <b>mount -a</b> and <b>df -h</b>."
+    }
 ]);

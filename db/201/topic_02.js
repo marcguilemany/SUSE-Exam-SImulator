@@ -292,5 +292,54 @@ window.loadTopic("02 Overview & Install", [
         ], 
         rationale: "In the SUSE Linux Enterprise architecture, there is a strict technical distinction between Modules and Extensions. Extensions, such as <b>High Availability</b> and <b>Live Patching</b>, add specialized advanced features to the system and require a separate paid subscription. On the other hand, <b>Base System</b> and <b>Containers</b> are Modules, which are already included as part of the standard SLES subscription and do not require additional registration codes.<br><br><a href='https://documentation.suse.com/sles/15-SP5/html/SLES-all/cha-register-sle.html#sec-registration-modules' target='_blank'>📚 SUSE Docs: Modules and Extensions</a>" 
     },
-    
+    {
+        type: "SINGLE",
+        text: "Which YaST interface allows an administrator to run YaST modules remotely over a standard SSH connection without X11 forwarding?",
+        options: [
+            {text: "The ncurses text-based interface launched with the yast command", correct: true},
+            {text: "The Qt graphical interface launched with yast2 --qt", correct: false},
+            {text: "The GTK graphical interface launched with yast2 --gtk", correct: false},
+            {text: "The WebYaST browser plugin launched with yast-web", correct: false}
+        ],
+        rationale: "When no X11 display is available (such as over a standard SSH terminal session), running <b>yast</b> (or <b>yast2 --ncurses</b>) launches the text-based ncurses interface, providing full administrative functionality over low-bandwidth console connections."
+    },
+    {
+        type: "SINGLE",
+        text: "Which XML-based SUSE technology enables unattended, repeatable installations of SLES 15 across multiple servers?",
+        options: [
+            {text: "AutoYaST", correct: true},
+            {text: "Kickstart", correct: false},
+            {text: "SUSEConnect", correct: false},
+            {text: "Snapper", correct: false}
+        ],
+        rationale: "<b>AutoYaST</b> uses an XML control file (autoinst.xml) to automate SLES 15 installation and configuration without manual intervention, including partitioning, software selection, and network setup."
+    },
+    {
+        type: "MULTI",
+        text: "Which two SUSEConnect command options can be used to inspect the current registration status and list available extensions or modules? (Select 2 options)",
+        options: [
+            {text: "SUSEConnect --status-text", correct: true},
+            {text: "SUSEConnect --list-extensions", correct: true},
+            {text: "SUSEConnect --show-repos", correct: false},
+            {text: "SUSEConnect --query-scc", correct: false}
+        ],
+        rationale: "<b>SUSEConnect --status-text</b> displays the current registration status in human-readable text, while <b>SUSEConnect --list-extensions</b> lists all extensions and modules available for the registered SLES product."
+    },
+    {
+        type: "ORDER",
+        text: "Place the SLES 15 Unified Installer workflow stages in their typical execution order.",
+        items: [
+            "Select Language, Keyboard, and Product",
+            "Register with SUSE Customer Center (SCC)",
+            "Select Modules, Extensions, and System Role",
+            "Review Installation Settings and Start Installation"
+        ],
+        correct: [
+            "Select Language, Keyboard, and Product",
+            "Register with SUSE Customer Center (SCC)",
+            "Select Modules, Extensions, and System Role",
+            "Review Installation Settings and Start Installation"
+        ],
+        rationale: "The SLES 15 Unified Installer first prompts for language, keyboard, and product selection, then registers with SCC (or RMT) to fetch module metadata, allows choosing modules/extensions and a System Role, and finally presents the Installation Settings summary before writing to disk."
+    }
 ]);

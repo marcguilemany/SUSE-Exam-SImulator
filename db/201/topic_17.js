@@ -29,7 +29,7 @@ window.loadTopic("17 Software Management", [
         type: "HOTSPOT", 
         text: "In the filename 'bash-4.4-23.1.x86_64.rpm', click specifically on the 'Release' number.", 
         image: "assets/img/rpm_release.svg", 
-        target: {x: 48, y: 55}, // Apunta al '23.1' en la imagen generada
+        target: { xMin: 40, xMax: 55, yMin: 38, yMax: 64 },
         rationale: "RPM naming convention is: Name-Version-Release.Arch.rpm.<br>In 'bash-4.4-23.1', 'bash' is the Name, '4.4' is the Version, and '23.1' is the Release (SUSE build number).<br><br><a href='https://documentation.suse.com/sles/15-SP5/html/SLES-all/cha-sw-cl.html' target='_blank'>📚 SUSE Docs: RPM Naming</a>" 
     },
     { 
@@ -326,4 +326,53 @@ window.loadTopic("17 Software Management", [
         ],
         rationale: "The correct answer is <b>rpm -ql package_name</b>. In the RPM package management ecosystem, the `-q` flag switches the utility to query mode, and appending the `-l` (list) modifier instructs it to display every absolute file path owned and deployed by that specific package. Alternatively, `-qf` is used in reverse to find which package owns a specific file path, and `-qa` lists all installed packages across the entire system.<br><br><a href='https://documentation.suse.com/sles/15-SP5/html/SLES-all/cha-rpm.html' target='_blank'>📚 SUSE Docs: Managing Packages with RPM</a>"
     },
+    {
+        type: "SINGLE",
+        text: "Which zypper command locks the package 'kernel-default' so that subsequent zypper update or patch operations will not upgrade or remove it?",
+        options: [
+            {text: "zypper addlock kernel-default", correct: true},
+            {text: "zypper pin kernel-default", correct: false},
+            {text: "zypper hold kernel-default", correct: false},
+            {text: "zypper freeze kernel-default", correct: false}
+        ],
+        rationale: "<b>zypper addlock</b> (shorthand <b>zypper al</b>) records a package lock in <b>/etc/zypp/locks</b>, preventing Zypper from upgrading, installing, or removing matching packages until removed with <b>zypper removelock</b>."
+    },
+    {
+        type: "SINGLE",
+        text: "Which rpm command identifies which installed RPM package owns the file /usr/sbin/sshd?",
+        options: [
+            {text: "rpm -qf /usr/sbin/sshd", correct: true},
+            {text: "rpm -ql /usr/sbin/sshd", correct: false},
+            {text: "rpm -qi /usr/sbin/sshd", correct: false},
+            {text: "rpm -qp /usr/sbin/sshd", correct: false}
+        ],
+        rationale: "<b>rpm -qf</b> (query file) looks up the given filesystem path in the local RPM database and prints the owning package name. <b>-ql</b> lists files in a package, <b>-qi</b> shows package info, and <b>-qp</b> queries an uninstalled .rpm file."
+    },
+    {
+        type: "FILL",
+        text: "Enter the zypper command used to search all enabled repositories for packages matching the keyword 'chrony'.",
+        answer: "zypper search chrony",
+        validAnswers: [
+            "zypper search chrony",
+            "zypper se chrony"
+        ],
+        rationale: "<b>zypper search chrony</b> (or its short alias <b>zypper se chrony</b>) searches package names and summaries across all enabled repositories."
+    },
+    {
+        type: "ORDER",
+        text: "Place the steps in the correct order to add a new Zypper repository, synchronize its metadata, and apply security patches.",
+        items: [
+            "Add the repository using zypper addrepo <URI> <alias>",
+            "Refresh repository metadata using zypper refresh",
+            "Inspect available security patches with zypper list-patches --category security",
+            "Apply security patches using zypper patch --category security"
+        ],
+        correct: [
+            "Add the repository using zypper addrepo <URI> <alias>",
+            "Refresh repository metadata using zypper refresh",
+            "Inspect available security patches with zypper list-patches --category security",
+            "Apply security patches using zypper patch --category security"
+        ],
+        rationale: "After registering a repository with <b>zypper addrepo</b>, its metadata must be fetched with <b>zypper refresh</b> before inspecting and applying security patches via <b>zypper list-patches</b> and <b>zypper patch</b>."
+    }
 ]);

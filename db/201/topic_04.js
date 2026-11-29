@@ -66,17 +66,17 @@ window.loadTopic("04 The Linux Filesystem", [
     // --- HOTSPOT MOUNT (Colocado en Topic 04) ---
     { 
         type: "HOTSPOT", 
-        text: "In the mount command output, click on the Mount Options to check if the filesystem is Read-Only (ro) or Read-Write (rw).", 
+        text: "In the mount command output, click on the Mount Options for the root (/) filesystem to check if it is mounted Read-Only (ro) or Read-Write (rw).", 
         image: "assets/img/mount_output.svg", 
-        target: {x: 85, y: 50}, 
-        rationale: "Mount options (rw, ro, nosuid) are displayed inside parentheses at the end of the line.<br><br><a href='https://documentation.suse.com/sles/15-SP5/html/SLES-all/cha-filesystems.html' target='_blank'>📚 SUSE Docs: Mounting</a>" 
+        target: { xMin: 30, xMax: 90, yMin: 45, yMax: 56 }, 
+        rationale: "Mount options (rw, ro, nosuid) for the root filesystem (/dev/sda3 on /) are displayed inside parentheses at the end of the line.<br><br><a href='https://documentation.suse.com/sles/15-SP5/html/SLES-all/cha-filesystems.html' target='_blank'>📚 SUSE Docs: Mounting</a>" 
     },
     { 
         type: "HOTSPOT", 
-        text: "Click on the directory where configuration files are stored", 
+        text: "Click on the directory where system-wide configuration files are stored.", 
         image: "assets/img/etc_img.svg", 
-        target: {x: 35, y: 35}, 
-        rationale: "/etc contains configuration files." 
+        target: { xMin: 18, xMax: 30, yMin: 42, yMax: 55 }, 
+        rationale: "/etc contains host-specific system configuration files." 
     },
         { 
         type: "SINGLE", 
@@ -265,4 +265,48 @@ window.loadTopic("04 The Linux Filesystem", [
         ],
         rationale: "The correct answer is <b>Character device; discards data</b>. In SLES 15, the `c` flag in the first column of an `ls -l` output designates a Character Special Device, which handles unbuffered stream communication byte by byte. The `/dev/null` file is a virtual character device that instantly drops and discards all data written to it, returning an End-of-File (EOF) signature upon any read attempt. Block devices are denoted by a `b` and handle structured storage data blocks instead.<br><br><a href='https://documentation.suse.com/sles/15-SP5/html/SLES-all/cha-storage-concepts.html' target='_blank'>📚 SUSE Docs: Linux Device Files and Storage Concepts</a>"
     },
+    {
+        type: "SINGLE",
+        text: "Which command displays the total disk usage of the /var/log directory in a single human-readable summary line?",
+        options: [
+            {text: "du -sh /var/log", correct: true},
+            {text: "df -sh /var/log", correct: false},
+            {text: "ls -lh /var/log", correct: false},
+            {text: "stat -s /var/log", correct: false}
+        ],
+        rationale: "<b>du -sh /var/log</b> calculates directory disk usage, where <b>-s</b> produces a single summary total and <b>-h</b> formats sizes in human-readable units (K, M, G). <b>df</b> reports filesystem-level free space rather than directory totals."
+    },
+    {
+        type: "SINGLE",
+        text: "Under the Filesystem Hierarchy Standard (FHS) on SLES 15, which directory is intended to hold site-specific data served by system services such as HTTP or FTP?",
+        options: [
+            {text: "/srv", correct: true},
+            {text: "/opt", correct: false},
+            {text: "/media", correct: false},
+            {text: "/usr/share", correct: false}
+        ],
+        rationale: "The FHS designates <b>/srv</b> for data served by the system (for example, <b>/srv/www</b> for Apache web content or <b>/srv/ftp</b> for FTP services)."
+    },
+    {
+        type: "MULTI",
+        text: "Which two statements accurately describe the /sys (sysfs) pseudo-filesystem in SLES 15? (Select 2 options)",
+        options: [
+            {text: "It exposes kernel objects, hardware devices, and driver attributes to user space", correct: true},
+            {text: "It is a virtual in-memory filesystem recreated dynamically at system boot", correct: true},
+            {text: "It stores persistent systemd unit files created by the administrator", correct: false},
+            {text: "It must be formatted with XFS before mounting", correct: false}
+        ],
+        rationale: "The <b>sysfs</b> pseudo-filesystem mounted at <b>/sys</b> is generated in memory by the Linux kernel at boot and provides a structured hierarchy of devices, buses, and kernel module parameters."
+    },
+    {
+        type: "MATCHING",
+        text: "Match each FHS directory on SLES 15 to its primary purpose.",
+        pairs: [
+            {term: "/boot", def: "Static files required by the bootloader and Linux kernel"},
+            {term: "/opt", def: "Add-on third-party application software packages"},
+            {term: "/var", def: "Variable data such as logs, spool files, and caches"},
+            {term: "/run", def: "Volatile runtime data created since the last system boot"}
+        ],
+        rationale: "Per the Filesystem Hierarchy Standard, <b>/boot</b> holds kernel/initrd/GRUB files, <b>/opt</b> holds optional third-party packages, <b>/var</b> stores variable operational data, and <b>/run</b> is a tmpfs holding runtime PID files and sockets."
+    }
 ]);

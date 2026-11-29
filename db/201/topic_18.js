@@ -166,6 +166,49 @@ window.loadTopic("18 System Logging", [
             {text: "journalctl -u application --date \"14:00-15:30\"", correct: false}
         ], 
         rationale: "`journalctl` parses descriptive string parameters natively using the `--since` and `--until` switches, allowing administrators to target specific forensic timelines.<br><br><a href='https://documentation.suse.com/sles/15-SP5/html/SLES-all/cha-log.html' target='_blank'>📚 SUSE Docs: Querying systemd Journal</a>" 
+    },
+    {
+        type: "SINGLE",
+        text: "Which journalctl command displays only log entries from the current system boot that have a severity level of 'err' (priority 3) or higher?",
+        options: [
+            {text: "journalctl -b -p err", correct: true},
+            {text: "journalctl -c -l err", correct: false},
+            {text: "journalctl --boot --level=error-only", correct: false},
+            {text: "journalctl -u err -b", correct: false}
+        ],
+        rationale: "The <b>-b</b> flag limits output to the current boot, and <b>-p err</b> (or <b>-p 3</b>) filters messages to priority 3 (err) through 0 (emerg)."
+    },
+    {
+        type: "SINGLE",
+        text: "Which command forces logrotate to execute immediately using /etc/logrotate.conf even if the configured rotation interval has not yet elapsed?",
+        options: [
+            {text: "logrotate -f /etc/logrotate.conf", correct: true},
+            {text: "logrotate -d /etc/logrotate.conf", correct: false},
+            {text: "systemctl force logrotate.service", correct: false},
+            {text: "logrotate --now /etc/logrotate.conf", correct: false}
+        ],
+        rationale: "Passing <b>-f</b> (<b>--force</b>) forces immediate rotation of all configured logs. By contrast, <b>-d</b> runs in dry-run debug mode without making changes."
+    },
+    {
+        type: "MULTI",
+        text: "Which two actions enable persistent on-disk storage for systemd-journald logs across reboots on SLES 15? (Select 2 options)",
+        options: [
+            {text: "Create the directory /var/log/journal or set Storage=persistent in /etc/systemd/journald.conf", correct: true},
+            {text: "Restart systemd-journald.service so the daemon flushes runtime logs to persistent storage", correct: true},
+            {text: "Disable logrotate.timer to prevent journal deletion", correct: false},
+            {text: "Format /var/log/journal with swapfs", correct: false}
+        ],
+        rationale: "With default <b>Storage=auto</b>, <b>systemd-journald</b> stores logs persistently once <b>/var/log/journal</b> exists (or when <b>Storage=persistent</b> is configured in <b>/etc/systemd/journald.conf</b>) and the daemon is restarted or signaled."
+    },
+    {
+        type: "MATCHING",
+        text: "Match each syslog priority (severity) keyword to its numeric level and meaning.",
+        pairs: [
+            {term: "emerg (0)", def: "System is unusable and requires immediate emergency attention"},
+            {term: "err (3)", def: "Error conditions indicating an operational failure in a service or subsystem"},
+            {term: "warning (4)", def: "Warning conditions indicating a potential problem that is not yet an error"},
+            {term: "info (6)", def: "Informational messages reporting normal operational events"}
+        ],
+        rationale: "Syslog severities run from 0 (highest, <b>emerg</b>) to 7 (lowest, <b>debug</b>). Knowing these keywords and numbers is required for configuring <b>rsyslog</b> rules and filtering with <b>journalctl -p</b>."
     }
-
 ]);

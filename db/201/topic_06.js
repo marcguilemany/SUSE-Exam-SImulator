@@ -159,8 +159,8 @@ window.loadTopic("06 Users and Groups", [
     },
 
     { 
-        type: "SINGLE", 
-        text: "Which command shows the groups the current user belongs to?", 
+        type: "MULTI", 
+        text: "Which commands show the groups the current user belongs to? (Select 2 options)", 
         options: [
             {text: "id", correct: true},
             {text: "groups", correct: true},
@@ -196,10 +196,10 @@ window.loadTopic("06 Users and Groups", [
 
     { 
         type: "HOTSPOT", 
-        text: "Click on the part of the 'id' command output that shows the secondary groups.", 
+        text: "Click on the part of the 'id' command output that shows the user's groups list (primary and secondary groups).", 
         image: "assets/img/id_command_output.svg", 
-        target: {x: 90, y: 50}, 
-        rationale: "Secondary groups are listed after 'groups=' at the end of the 'id' output." 
+        target: { xMin: 38, xMax: 93, yMin: 55, yMax: 80 }, 
+        rationale: "All group memberships (including secondary groups such as video and docker) are listed after 'groups=' at the end of the 'id' output." 
     },
 
     { 
@@ -285,5 +285,54 @@ window.loadTopic("06 Users and Groups", [
         ],
         rationale: "The correct answers are <b>groups</b> and <b>id</b> (listed as 'id' or with a typo 'id_d' in some dumps).<br><br>In SLES 15, both utilities are standard coretools used to verify group membership:<br>• <b>groups:</b> Directly prints the names of all groups the current or specified user belongs to.<br>• <b>id:</b> Displays specific identification numbers, including the User ID (UID), primary Group ID (GID), and all supplementary groups names and numerical IDs.<br><br>The `whoami` command only displays the current username, and `whoami -g` is an invalid syntax option.<br><br><a href='https://documentation.suse.com/sles/15-SP5/html/SLES-all/cha-adm-users.html' target='_blank'>📚 SUSE Docs: User and Group Administration</a>"
     },
-
+    {
+        type: "SINGLE",
+        text: "Which file stores encrypted user password hashes and password aging parameters on SLES 15?",
+        options: [
+            {text: "/etc/shadow", correct: true},
+            {text: "/etc/passwd", correct: false},
+            {text: "/etc/login.defs", correct: false},
+            {text: "/etc/security/passwd.conf", correct: false}
+        ],
+        rationale: "On SLES 15, <b>/etc/passwd</b> is world-readable and contains an 'x' placeholder in the password field, while actual salted password hashes and aging attributes are restricted to root in <b>/etc/shadow</b>."
+    },
+    {
+        type: "SINGLE",
+        text: "Which command adds the existing user 'tux' to the supplementary group 'wheel' without removing 'tux' from any other supplementary groups?",
+        options: [
+            {text: "usermod -aG wheel tux", correct: true},
+            {text: "usermod -G wheel tux", correct: false},
+            {text: "usermod -g wheel tux", correct: false},
+            {text: "groupmod -a wheel tux", correct: false}
+        ],
+        rationale: "The <b>-a</b> (append) option must be combined with <b>-G</b> so that <b>usermod</b> appends the new group to the user's existing supplementary groups instead of overwriting them."
+    },
+    {
+        type: "MULTI",
+        text: "Which two fields are stored in /etc/shadow for each local user account? (Select 2 options)",
+        options: [
+            {text: "Maximum number of days a password remains valid", correct: true},
+            {text: "Date of the last password change in days since January 1, 1970", correct: true},
+            {text: "Path to the user's default login shell", correct: false},
+            {text: "Path to the user's home directory", correct: false}
+        ],
+        rationale: "<b>/etc/shadow</b> stores password hashes, the last password change date (epoch days), minimum/maximum password age, warning days, inactivity period, and account expiration date. Home directory and login shell are stored in <b>/etc/passwd</b>."
+    },
+    {
+        type: "ORDER",
+        text: "Place the steps in the recommended order to safely offboard a departing user's local account (jdoe) while preserving audit data.",
+        items: [
+            "Lock the account with usermod -L jdoe",
+            "Terminate active processes owned by jdoe",
+            "Archive and back up /home/jdoe",
+            "Remove the account and home directory with userdel -r jdoe"
+        ],
+        correct: [
+            "Lock the account with usermod -L jdoe",
+            "Terminate active processes owned by jdoe",
+            "Archive and back up /home/jdoe",
+            "Remove the account and home directory with userdel -r jdoe"
+        ],
+        rationale: "Best practice is to first lock the account to prevent new logins, terminate any running sessions/processes, archive the user's home directory for compliance, and finally remove the account and home directory with <b>userdel -r</b>."
+    }
 ]);

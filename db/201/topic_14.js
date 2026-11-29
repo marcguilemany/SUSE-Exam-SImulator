@@ -36,7 +36,7 @@ window.loadTopic("14 Logical Volume Management", [
         type: "HOTSPOT", 
         text: "Identify the Striped Logical Volume (RAID 0) layout in the diagram.", 
         image: "assets/img/lvm_types_diagram.svg", 
-        target: {x: 50, y: 80}, 
+        target: { xMin: 28, xMax: 72, yMin: 48, yMax: 91 }, 
         rationale: "Striped volumes distribute data evenly across multiple disks simultaneously to improve performance.<br><br><a href='https://documentation.suse.com/sles/15-SP5/html/SLES-all/cha-lvm.html' target='_blank'>📚 SUSE Docs: LVM Striping</a>" 
     },
     {
@@ -276,4 +276,47 @@ window.loadTopic("14 Logical Volume Management", [
         ],
         rationale: "The correct answer is <b>RAID volumes do not require an external cluster log or locking mechanism to maintain synchronization state</b>. In LVM2, the modern `RAID` type (`lvcreate --type raid1`) leverages the kernel's MD subsystem capabilities directly. This eliminates the dependency on a separate, fault-prone synchronization log device that old legacy mirrors (`--type mirror`) needed to track changes.<br><br><a href='https://documentation.suse.com/sles/15-SP5/html/SLES-all/cha-storage-lvm.html' target='_blank'>📚 SUSE Docs: LVM RAID Features</a>"
     },
+    {
+        type: "SINGLE",
+        text: "Which single command extends the logical volume /dev/vg_data/lv_app by 5 GiB and automatically resizes the underlying filesystem at the same time?",
+        options: [
+            {text: "lvextend -r -L +5G /dev/vg_data/lv_app", correct: true},
+            {text: "lvextend -L +5G /dev/vg_data/lv_app", correct: false},
+            {text: "vgextend -r -L +5G /dev/vg_data/lv_app", correct: false},
+            {text: "lvresize -f 5G /dev/vg_data/lv_app", correct: false}
+        ],
+        rationale: "The <b>-r</b> (<b>--resizefs</b>) option instructs <b>lvextend</b> to invoke <b>fsadm</b> to automatically grow the underlying filesystem (XFS, ext4, etc.) immediately after extending the logical volume."
+    },
+    {
+        type: "SINGLE",
+        text: "After migrating all data off /dev/sdd1 with pvmove, which command removes the unused Physical Volume /dev/sdd1 from Volume Group vg_data?",
+        options: [
+            {text: "vgreduce vg_data /dev/sdd1", correct: true},
+            {text: "pvremove vg_data /dev/sdd1", correct: false},
+            {text: "vgremove vg_data /dev/sdd1", correct: false},
+            {text: "lvreduce vg_data /dev/sdd1", correct: false}
+        ],
+        rationale: "<b>vgreduce</b> removes an unused Physical Volume from a Volume Group. Only after <b>vgreduce</b> completes should <b>pvremove /dev/sdd1</b> be run to wipe the LVM metadata label from the disk."
+    },
+    {
+        type: "MULTI",
+        text: "Which two LVM commands display concise, single-line summary tables of Volume Groups and Logical Volumes respectively? (Select 2 options)",
+        options: [
+            {text: "vgs", correct: true},
+            {text: "lvs", correct: true},
+            {text: "vgscan", correct: false},
+            {text: "lvmdiskscan", correct: false}
+        ],
+        rationale: "<b>vgs</b> prints a compact tabular summary of Volume Groups and <b>lvs</b> prints a compact tabular summary of Logical Volumes (whereas <b>vgdisplay</b> and <b>lvdisplay</b> print verbose multi-line blocks)."
+    },
+    {
+        type: "FILL",
+        text: "Enter the command used to create a 10 GiB Logical Volume named lv_logs inside the Volume Group vg_sys.",
+        answer: "lvcreate -L 10G -n lv_logs vg_sys",
+        validAnswers: [
+            "lvcreate -L 10G -n lv_logs vg_sys",
+            "lvcreate -n lv_logs -L 10G vg_sys"
+        ],
+        rationale: "<b>lvcreate -L 10G -n lv_logs vg_sys</b> allocates a 10 GiB Logical Volume (<b>-L</b>) named <b>lv_logs</b> (<b>-n</b>) from free extents in <b>vg_sys</b>."
+    }
 ]);

@@ -63,10 +63,10 @@ window.loadTopic("15 Btrfs Management", [
     },
     {
         type: "HOTSPOT",
-        text: "In the Snapper list output, identify the CURRENT snapshot used by the running system.",
+        text: "In the Snapper list output, click on the row representing the CURRENT live system state (snapshot #0).",
         image: "assets/img/snapper_list.svg",
-        target: {x: 4, y: 56},
-        rationale: "The current snapshot is marked as 'current' and represents the active system state."
+        target: { xMin: 1, xMax: 95, yMin: 41, yMax: 52 },
+        rationale: "Snapshot #0 (labeled 'current') always represents the live running system state, whereas the asterisk (*) on snapshot #1* marks the currently booted default snapshot."
     },
     {
         type: "SINGLE",
@@ -83,8 +83,8 @@ window.loadTopic("15 Btrfs Management", [
         type: "HOTSPOT",
         text: "Click on the filesystem type used for the root (/) filesystem in the lsblk output.",
         image: "assets/img/lsblk_btrfs.svg",
-        target: {x: 23, y: 68},
-        rationale: "On SLES, the root filesystem is typically formatted as Btrfs."
+        target: { xMin: 8, xMax: 19, yMin: 61, yMax: 72 },
+        rationale: "On SLES 15, the root (/) filesystem on /dev/sda3 is formatted as Btrfs by default."
     },
     {
         type: "MATCHING",
@@ -100,7 +100,7 @@ window.loadTopic("15 Btrfs Management", [
         type: "HOTSPOT",
         text: "In the btrfs usage output, click on the line that shows the RAID profile used for Metadata.",
         image: "assets/img/btrfs_usage.svg",
-        target: {x: 25, y: 75}, // Apunta a "Metadata,DUP:..."
+        target: { xMin: 1, xMax: 62, yMin: 65, yMax: 74 },
         rationale: "On a default SLES installation with a single disk, Btrfs is configured to use the <b>DUP</b> profile for Metadata (duplicating it for safety) while using the <b>single</b> profile for Data."
     },
     {
@@ -200,4 +200,54 @@ window.loadTopic("15 Btrfs Management", [
         ],
         rationale: "The correct answer is <b>btrfs subvolume snapshot -r /data/@/home /data/@/home_snap; btrfs subvolume show /data/@/home_snap</b>.<br><br>In Btrfs management, creating an atomic copy of a subvolume requires the `btrfs subvolume snapshot` structure, and appending the `-r` flag natively forces the snapshot to be marked as read-only instantly upon creation. To verify its structural parameters and readonly status flags, the `btrfs subvolume show` command acts as the standard inspection tool. Legacy or shortened syntaxes like `btrfs snapshot` are completely invalid.<br><br><a href='https://documentation.suse.com/sles/15-SP5/html/SLES-all/cha-filesystems.html#sec-filesystems-btrfs-snapshots' target='_blank'>📚 SUSE Docs: Btrfs Subvolume and Snapshot Management</a>"
     },
+    {
+        type: "SINGLE",
+        text: "Which command creates a new manual Snapper snapshot of the default root configuration with the description 'Before kernel update'?",
+        options: [
+            {text: "snapper create --description \"Before kernel update\"", correct: true},
+            {text: "snapper add -m \"Before kernel update\"", correct: false},
+            {text: "btrfs snapper create \"Before kernel update\"", correct: false},
+            {text: "snapper snapshot --label \"Before kernel update\"", correct: false}
+        ],
+        rationale: "<b>snapper create --description \"Before kernel update\"</b> (or <b>-d</b>) creates a single manual snapshot of the default <b>root</b> Snapper configuration with a human-readable description."
+    },
+    {
+        type: "SINGLE",
+        text: "After extending the underlying block device of a mounted Btrfs filesystem at /data, which command expands the Btrfs filesystem to use all available space?",
+        options: [
+            {text: "btrfs filesystem resize max /data", correct: true},
+            {text: "xfs_growfs /data", correct: false},
+            {text: "resize2fs /data", correct: false},
+            {text: "btrfs subvolume extend /data", correct: false}
+        ],
+        rationale: "<b>btrfs filesystem resize max /data</b> grows a mounted Btrfs filesystem online to occupy all newly available space on its underlying block device."
+    },
+    {
+        type: "MULTI",
+        text: "Which two Snapper snapshot types are automatically created as a linked pair before and after a YaST or Zypper package transaction on SLES 15? (Select 2 options)",
+        options: [
+            {text: "pre", correct: true},
+            {text: "post", correct: true},
+            {text: "single", correct: false},
+            {text: "timeline", correct: false}
+        ],
+        rationale: "Snapper integrates with Zypper and YaST to automatically take a <b>pre</b> snapshot before system changes begin and a linked <b>post</b> snapshot immediately after they finish, enabling easy comparison and rollback."
+    },
+    {
+        type: "ORDER",
+        text: "Place the steps in the correct order to roll back a SLES 15 system to a previous read-only Btrfs snapshot (snapshot #42) using Snapper.",
+        items: [
+            "Reboot and select read-only snapshot #42 from the GRUB2 boot menu",
+            "Verify that the system boots and behaves as expected in the snapshot",
+            "Run snapper rollback to create a new read-write default subvolume",
+            "Reboot the system to boot into the newly restored default snapshot"
+        ],
+        correct: [
+            "Reboot and select read-only snapshot #42 from the GRUB2 boot menu",
+            "Verify that the system boots and behaves as expected in the snapshot",
+            "Run snapper rollback to create a new read-write default subvolume",
+            "Reboot the system to boot into the newly restored default snapshot"
+        ],
+        rationale: "The official SUSE rollback procedure boots into the target read-only snapshot from GRUB2 to verify system health, runs <b>snapper rollback</b> to make a writable copy the new default subvolume, and reboots into the restored system."
+    }
 ]);

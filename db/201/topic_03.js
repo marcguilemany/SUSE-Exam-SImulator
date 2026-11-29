@@ -386,4 +386,53 @@ window.loadTopic("03 The Command Line", [
         ], 
         rationale: "The `find` command requires a starting search location and evaluation criteria. In the command `find / -name ntp.*`, the <b>`/`</b> explicitly tells the system to begin traversing from the root directory recursively, while the <b>`-name`</b> switch limits the results to match the literal pattern. The wildcard asterisk (<b>`*`</b>) expands to represent zero or more characters trailing 'ntp.'.<br><br><a href='https://documentation.suse.com/sles/15-SP5/html/SLES-all/cha-adm-shell.html' target='_blank'>📚 SUSE Docs: Searching Files and Directories</a>" 
     },
+    {
+        type: "SINGLE",
+        text: "Which command redirects both Standard Output (stdout) and Standard Error (stderr) of a script to the same file output.log, overwriting any existing content?",
+        options: [
+            {text: "./script.sh &> output.log", correct: true},
+            {text: "./script.sh 2> output.log", correct: false},
+            {text: "./script.sh | output.log", correct: false},
+            {text: "./script.sh 1>> output.log", correct: false}
+        ],
+        rationale: "In Bash, <b>&></b> (equivalent to <b>> output.log 2>&1</b>) redirects both file descriptor 1 (stdout) and file descriptor 2 (stderr) to the specified file, overwriting existing content."
+    },
+    {
+        type: "SINGLE",
+        text: "Which command searches the manual page short descriptions (whatis database) for all entries related to the keyword 'partition'?",
+        options: [
+            {text: "apropos partition", correct: true},
+            {text: "man -f partition", correct: false},
+            {text: "whereis partition", correct: false},
+            {text: "type partition", correct: false}
+        ],
+        rationale: "<b>apropos partition</b> (equivalent to <b>man -k partition</b>) searches the manual page names and short descriptions for the specified keyword. By contrast, <b>man -f</b> (whatis) matches exact command names only."
+    },
+    {
+        type: "FILL",
+        text: "Enter the command used to display the first 15 lines of the file /var/log/messages.",
+        answer: "head -n 15 /var/log/messages",
+        validAnswers: [
+            "head -n 15 /var/log/messages",
+            "head -15 /var/log/messages"
+        ],
+        rationale: "The <b>head</b> command outputs the beginning of a file (10 lines by default). Passing <b>-n 15</b> (or shorthand <b>-15</b>) displays the first 15 lines."
+    },
+    {
+        type: "ORDER",
+        text: "Order the Bash command lookup precedence from first evaluated to last evaluated when a simple command without slashes is entered.",
+        items: [
+            "Shell aliases",
+            "Shell functions",
+            "Shell built-in commands",
+            "External executables in $PATH"
+        ],
+        correct: [
+            "Shell aliases",
+            "Shell functions",
+            "Shell built-in commands",
+            "External executables in $PATH"
+        ],
+        rationale: "When Bash interprets a command without a slash, it expands aliases first, then checks shell functions, then shell built-ins, and finally searches the directories listed in <b>$PATH</b> for an external executable."
+    }
 ]);

@@ -188,7 +188,7 @@ window.loadTopic("08 Process Management", [
         rationale: "<b>Why D is correct:</b> SLES 15 uses <b>systemd</b> for service management. The correct service name for the NFS server in SUSE is <code>nfsserver</code>. Restarting the service forces it to re-read the configuration file (<code>/etc/exports</code>) and export the new directory.<br><br><b>Why others are incorrect:</b><br>- <b>C:</b> <code>/etc/init.d/</code> scripts are legacy System V init scripts, deprecated in SLES 15.<br>- <b>E:</b> <code>systmd</code> is a typo (should be systemctl) and the syntax is wrong.<br>- <b>A & B:</b> Direct binary invocation is not the standard way to manage service lifecycles.<br><br><b>Note:</b> In a real-world scenario, <code>exportfs -r</code> is often preferred to apply changes without restarting the service, but strictly among these choices, <b>D</b> is the correct administrative command."
     },
     {
-        type: "MULTIPLE",
+        type: "MULTI",
         text: "Which commands can be used to terminate processes? (Choose two)",
         options: [
             { text: "kill", correct: true },
@@ -200,7 +200,7 @@ window.loadTopic("08 Process Management", [
         rationale: "<b>Why A and E are correct:</b><br>1. <b>kill:</b> The standard command to send a signal to a process by specifying its <b>PID</b> (Process ID). By default, it sends SIGTERM (15).<br>2. <b>killall:</b> A command used to kill processes by their <b>name</b> rather than PID. It sends the signal to <i>all</i> instances of that program.<br><br><b>Why others are incorrect:</b><br>- <b>psterm, terminate:</b> These are not standard Linux commands.<br>- <b>ps:</b> This is used to <i>view</i> processes, not stop them."
     },
     {
-        type: "MULTIPLE",
+        type: "MULTI",
         text: "Assume you need to make the third menu entry of your GRUB2 boot menu your default menu selection. What tasks must be completed to accomplish this? (Choose two)",
         options: [
             { text: "Run the grub2-mkconfig command", correct: true },
@@ -279,7 +279,47 @@ window.loadTopic("08 Process Management", [
         ],
         rationale: "The correct answers are <b>Configuration files in the /etc/logrotate.d/ directory can override settings in /etc/logrotate.conf</b> and <b>The /etc/logrotate.conf file controls which log files will be compressed or deleted based on some regular interval or when the log file reaches a particular size</b>.<br><br>In SLES 15, the `logrotate` utility manages log preservation. The global defaults are defined in `/etc/logrotate.conf`, while application-specific rotation blocks are stored in the `/etc/logrotate.d/` directory, which naturally inherit and override the global settings. The file inside `/etc/cron.daily/logrotate` is merely a cron script that executes the `/usr/sbin/logrotate` binary daily, but it does not contain configuration policies.<br><br><a href='https://documentation.suse.com/sles/15-SP5/html/SLES-all/cha-adm-lifecycle.html' target='_blank'>📚 SUSE Docs: Managing Log Files with logrotate</a>"
     },
-
-
-
+    {
+        type: "SINGLE",
+        text: "Which command sends the SIGHUP signal (signal 1) to all running processes named rsyslogd so they reload their configuration?",
+        options: [
+            {text: "pkill -HUP rsyslogd", correct: true},
+            {text: "kill -1 rsyslogd", correct: false},
+            {text: "nice -1 rsyslogd", correct: false},
+            {text: "pgrep -HUP rsyslogd", correct: false}
+        ],
+        rationale: "<b>pkill -HUP rsyslogd</b> (or <b>pkill -1 rsyslogd</b>) matches processes by name and sends SIGHUP. Standard <b>kill</b> requires a numeric PID rather than a process name, and <b>pgrep</b> only searches for PIDs without sending signals."
+    },
+    {
+        type: "SINGLE",
+        text: "In the output of ps aux, what does a process with state 'Z' (defunct / zombie) indicate?",
+        options: [
+            {text: "A terminated child process whose exit status has not yet been reaped by its parent process", correct: true},
+            {text: "A process waiting in uninterruptible disk I/O sleep", correct: false},
+            {text: "A process paused by a user pressing Ctrl+Z", correct: false},
+            {text: "A high-priority real-time kernel thread", correct: false}
+        ],
+        rationale: "A <b>zombie (Z)</b> process has already finished execution and released its memory, but its entry remains in the process table until its parent process reads its exit status via wait()."
+    },
+    {
+        type: "MULTI",
+        text: "Which two ps commands display a hierarchical tree view showing parent-child process relationships on SLES 15? (Select 2 options)",
+        options: [
+            {text: "ps auxf", correct: true},
+            {text: "ps -ef --forest", correct: true},
+            {text: "ps -aux --flat", correct: false},
+            {text: "ps -p tree", correct: false}
+        ],
+        rationale: "Both <b>ps auxf</b> (BSD-style <b>f</b> flag) and <b>ps -ef --forest</b> (GNU long option) render ASCII art hierarchy branches illustrating parent-child process trees."
+    },
+    {
+        type: "FILL",
+        text: "Enter the command used to display a visual tree of all running processes along with their numeric PIDs.",
+        answer: "pstree -p",
+        validAnswers: [
+            "pstree -p",
+            "pstree --show-pids"
+        ],
+        rationale: "Running <b>pstree -p</b> displays all running processes in a tree structure rooted at PID 1 (systemd) and prints each process's PID in parentheses."
+    }
 ]);

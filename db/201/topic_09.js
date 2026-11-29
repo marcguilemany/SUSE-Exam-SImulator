@@ -184,6 +184,49 @@ window.loadTopic("09 Privilege Delegation", [
             {text: "[Unit] Wants=network-online.target, Requires=app.service db.service, WantedBy=default.target", correct: false}
         ],
         rationale: "The correct answer is <b>[Unit] Wants=app.service db.service, After=network-online.target, WantedBy=multi-user.target</b>.<br><br>In systemd architecture, a custom target uses `Wants=` to pull supplementary services as dependencies. The `After=network-online.target` directive guarantees that the initialization sequence pauses until the networking subsystem has finished fully binding IP interfaces. Finally, `WantedBy=multi-user.target` links this custom state to the multi-user target framework (traditional runlevel 3), ensuring it mounts and loads automatically during the standard system boot sequence.<br><br><a href='https://documentation.suse.com/sles/15-SP5/html/SLES-all/cha-systemd.html' target='_blank'>📚 SUSE Docs: Creating and Customizing systemd Units</a>"
-    },    
-
+    },
+    {
+        type: "SINGLE",
+        text: "Where should administrators place modular custom sudo rules on SLES 15 so that package upgrades do not conflict with /etc/sudoers?",
+        options: [
+            {text: "/etc/sudoers.d/", correct: true},
+            {text: "/etc/sudo.conf.d/", correct: false},
+            {text: "/usr/share/sudoers/", correct: false},
+            {text: "/var/lib/sudo/rules/", correct: false}
+        ],
+        rationale: "By default, <b>/etc/sudoers</b> includes all drop-in files placed in <b>/etc/sudoers.d/</b> (via <b>#includedir /etc/sudoers.d</b>). Drop-in files should be created and validated using <b>visudo -f /etc/sudoers.d/custom</b>."
+    },
+    {
+        type: "SINGLE",
+        text: "Which command displays the exact list of commands that the currently logged-in user is permitted to execute via sudo?",
+        options: [
+            {text: "sudo -l", correct: true},
+            {text: "sudo -v", correct: false},
+            {text: "sudo --show-rules", correct: false},
+            {text: "visudo -l", correct: false}
+        ],
+        rationale: "Running <b>sudo -l</b> (<b>--list</b>) prints the allowed (and forbidden) commands for the invoking user on the current host as configured in <b>/etc/sudoers</b> and <b>/etc/sudoers.d/</b>."
+    },
+    {
+        type: "MULTI",
+        text: "Which two statements about 'su -' (with a hyphen) compared to 'su' (without a hyphen) are true on SLES 15? (Select 2 options)",
+        options: [
+            {text: "'su -' starts a full login shell and resets environment variables including PATH", correct: true},
+            {text: "'su -' changes the current working directory to the target user's home directory", correct: true},
+            {text: "'su -' does not prompt for the target user's password", correct: false},
+            {text: "'su -' permanently modifies the user's UID in /etc/passwd", correct: false}
+        ],
+        rationale: "Passing the hyphen (<b>su -</b> or <b>su -l</b>) simulates a full login as the target user: it resets the environment (including <b>PATH</b>, <b>HOME</b>, and <b>USER</b>) and switches to the target user's home directory."
+    },
+    {
+        type: "MATCHING",
+        text: "Match each /etc/sudoers alias directive to the type of entries it groups.",
+        pairs: [
+            {term: "User_Alias", def: "Groups multiple local user accounts under one alias name"},
+            {term: "Host_Alias", def: "Groups multiple hostnames or IP addresses under one alias name"},
+            {term: "Cmnd_Alias", def: "Groups multiple full command paths under one alias name"},
+            {term: "Runas_Alias", def: "Groups target accounts that commands may be executed as"}
+        ],
+        rationale: "Sudoers supports four alias types to simplify complex delegation policies: <b>User_Alias</b>, <b>Host_Alias</b>, <b>Cmnd_Alias</b>, and <b>Runas_Alias</b>."
+    }
 ]);

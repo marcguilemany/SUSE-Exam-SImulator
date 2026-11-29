@@ -407,6 +407,47 @@ window.loadTopic("05 Text Editors (Vim)", [
         ], 
         rationale: "The <b>`vimdiff`</b> command launches Vim in diff mode, splitting the terminal screen vertically to display two or more files side-by-side. It dynamically highlights differences, missing lines, or modified characters between the files. Because it runs natively inside the Vim editor wrapper, administrators can use standard Vim navigation and editing shortcuts to modify, sync, or merge text lines in real-time.<br><br><a href='https://documentation.suse.com/sles/15-SP5/html/SLES-all/cha-vim.html' target='_blank'>📚 SUSE Docs: Comparing Files with Vim</a>" 
     },
-  
-
+    {
+        type: "SINGLE",
+        text: "In Vim Normal mode, which key moves the cursor backward to the beginning of the previous word?",
+        options: [
+            {text: "b", correct: true},
+            {text: "w", correct: false},
+            {text: "e", correct: false},
+            {text: "h", correct: false}
+        ],
+        rationale: "In Vim Normal mode, <b>b</b> moves backward one word at a time, <b>w</b> moves forward to the start of the next word, <b>e</b> moves to the end of a word, and <b>h</b> moves left by a single character."
+    },
+    {
+        type: "SINGLE",
+        text: "Which Vim Command-Line mode command enables line numbers in the current editing session?",
+        options: [
+            {text: ":set number", correct: true},
+            {text: ":show lines", correct: false},
+            {text: ":line on", correct: false},
+            {text: ":set count", correct: false}
+        ],
+        rationale: "Typing <b>:set number</b> (or shorthand <b>:set nu</b>) displays line numbers along the left margin of the Vim buffer. To hide them again, use <b>:set nonumber</b>."
+    },
+    {
+        type: "MULTI",
+        text: "Which two Vim Normal mode commands open a new blank line and immediately enter Insert mode? (Select 2 options)",
+        options: [
+            {text: "o", correct: true},
+            {text: "O", correct: true},
+            {text: "a", correct: false},
+            {text: "r", correct: false}
+        ],
+        rationale: "Pressing <b>o</b> opens a new line below the cursor and switches to Insert mode, while <b>O</b> opens a new line above the cursor and switches to Insert mode. <b>a</b> appends on the same line, and <b>r</b> replaces a single character."
+    },
+    {
+        type: "FILL",
+        text: "In Vim Command-Line mode, enter the command to read the contents of /etc/hosts and insert them below the current line.",
+        answer: ":r /etc/hosts",
+        validAnswers: [
+            ":r /etc/hosts",
+            ":read /etc/hosts"
+        ],
+        rationale: "The <b>:r filename</b> (or <b>:read filename</b>) command reads the contents of an external file and inserts them directly below the cursor line in the active Vim buffer."
+    }
 ]);

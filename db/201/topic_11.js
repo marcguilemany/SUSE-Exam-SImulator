@@ -211,5 +211,48 @@ window.loadTopic("11 Privilege Delegation", [
             {text: "newgrp", correct: false}
         ], 
         rationale: "The <b>`sg`</b> (switch group) command allows a user to execute a specific command utilizing the permissions of an alternative <b>GID (Group ID)</b> without spawning a permanent new shell session. Note that the question text contains a common exam typo using 'GUI' instead of 'GID'. While `newgrp` switches the user's primary group logs and keeps the terminal session open under that new group context until they log out, `sg` executes only the single passed command with the specified group identity and immediately drops privileges back to the initial state.<br><br><a href='https://documentation.suse.com/sles/15-SP5/html/SLES-all/cha-adm-users.html' target='_blank'>📚 SUSE Docs: Managing User Groups</a>" 
+    },
+    {
+        type: "SINGLE",
+        text: "On SLES 15, which Polkit command-line utility allows an authorized non-root user to execute a single command as another user (root by default) using Polkit authorization rules?",
+        options: [
+            {text: "pkexec", correct: true},
+            {text: "pkcheck", correct: false},
+            {text: "pkaction", correct: false},
+            {text: "polkitd", correct: false}
+        ],
+        rationale: "<b>pkexec</b> executes a program as another user (defaulting to root) after verifying authorization through the Polkit framework. <b>pkaction</b> lists registered Polkit actions, and <b>polkitd</b> is the background daemon."
+    },
+    {
+        type: "SINGLE",
+        text: "Where should system administrators place custom JavaScript Polkit authorization rule files (.rules) on SLES 15?",
+        options: [
+            {text: "/etc/polkit-1/rules.d/", correct: true},
+            {text: "/usr/share/polkit-1/actions/", correct: false},
+            {text: "/var/lib/polkit-1/rules/", correct: false},
+            {text: "/etc/security/polkit.d/", correct: false}
+        ],
+        rationale: "Local administrator overrides and custom Polkit rules are stored in <b>/etc/polkit-1/rules.d/</b>, which takes precedence over vendor-supplied rules in <b>/usr/share/polkit-1/rules.d/</b>."
+    },
+    {
+        type: "FILL",
+        text: "Enter the command used to validate the syntax of /etc/sudoers and all drop-in files in /etc/sudoers.d/ without opening an editor.",
+        answer: "visudo -c",
+        validAnswers: [
+            "visudo -c",
+            "visudo --check"
+        ],
+        rationale: "Running <b>visudo -c</b> (check-only mode) parses <b>/etc/sudoers</b> and all included files in <b>/etc/sudoers.d/</b> and reports whether they parse cleanly or contain syntax errors."
+    },
+    {
+        type: "MATCHING",
+        text: "Match each privilege delegation or identity tool on SLES 15 to its primary function.",
+        pairs: [
+            {term: "sudo", def: "Executes permitted commands as another user with granular logging"},
+            {term: "sudoedit", def: "Edits protected files securely using a temporary copy owned by the invoking user"},
+            {term: "pkexec", def: "Runs an executable as another user governed by Polkit authorization rules"},
+            {term: "newgrp", def: "Starts a subshell with a different primary group ID for the current user"}
+        ],
+        rationale: "Understanding the distinction between <b>sudo</b>, <b>sudoedit</b>, <b>pkexec</b>, and <b>newgrp</b> is essential for implementing least-privilege administration on SLES 15."
     }
 ]);

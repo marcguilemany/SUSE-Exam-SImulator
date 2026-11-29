@@ -197,7 +197,7 @@ window.loadTopic("12 Remote Administration", [
         rationale: "<b>A is correct:</b> Strong passwords are the first line of defense against brute-force attacks, which are very common on RDP ports.<br><br><b>Why the others are insecure:</b><br>- <b>B:</b> Port 3389 should be restricted via firewall to specific IPs or VPNs, never open to the entire internet.<br>- <b>C:</b> Network Level Authentication (NLA) should be <b>enabled</b>, as it authenticates the user before a session is created.<br>- <b>D:</b> Follow the Principle of Least Privilege: only grant access to users who specifically need it."
     },
     {
-        type: "MULTIPLE",
+        type: "MULTI",
         text: "What types of VNC sessions does SUSE Linux Enterprise Server support? (Choose two)",
         options: [
             { text: "Automatic Sessions", correct: false },
@@ -288,4 +288,47 @@ window.loadTopic("12 Remote Administration", [
         ],
         rationale: "The correct answers are <b>One-time Sessions</b> and <b>Persistent Sessions</b>. SLES 15 supports two distinct operational frameworks for VNC remote management:<br>• <b>One-time Sessions:</b> Managed dynamically via D-Bus/systemd sockets and the display manager (GDM). Sessions are spawned on-demand when a client connects and are completely terminated from memory once the user logs out.<br>• <b>Persistent Sessions:</b> The graphical environment runs continuously in the background tied to a specific user. Disconnecting the client preserves all open applications and the session state remains active for future reconnections.<br><br><a href='https://documentation.suse.com/sles/15-SP5/html/SLES-all/cha-remote-admin.html#sec-remote-admin-vnc-types' target='_blank'>📚 SUSE Docs: VNC Session Types and Lifecycle</a>"
     },
+    {
+        type: "SINGLE",
+        text: "Which command securely copies the local file /etc/hosts to the /tmp directory on a remote SLES server named node2.example.com as user tux?",
+        options: [
+            {text: "scp /etc/hosts tux@node2.example.com:/tmp", correct: true},
+            {text: "ssh /etc/hosts tux@node2.example.com:/tmp", correct: false},
+            {text: "cp -s /etc/hosts tux@node2.example.com:/tmp", correct: false},
+            {text: "sftp /etc/hosts tux@node2.example.com:/tmp", correct: false}
+        ],
+        rationale: "<b>scp</b> (Secure Copy) transfers files over an encrypted SSH channel using the syntax <b>scp source user@host:destination</b>."
+    },
+    {
+        type: "SINGLE",
+        text: "On SLES 15, which command generates a modern Ed25519 SSH key pair for key-based authentication?",
+        options: [
+            {text: "ssh-keygen -t ed25519", correct: true},
+            {text: "ssh-copy-id -t ed25519", correct: false},
+            {text: "sshd --generate-key ed25519", correct: false},
+            {text: "ssh-agent -k ed25519", correct: false}
+        ],
+        rationale: "<b>ssh-keygen -t ed25519</b> generates an Ed25519 public/private key pair (defaulting to <b>~/.ssh/id_ed25519</b> and <b>~/.ssh/id_ed25519.pub</b>), offering strong security and compact key size."
+    },
+    {
+        type: "MULTI",
+        text: "Which two directives in /etc/ssh/sshd_config harden an OpenSSH server by disabling password-based logins and disallowing blank passwords? (Select 2 options)",
+        options: [
+            {text: "PasswordAuthentication no", correct: true},
+            {text: "PermitEmptyPasswords no", correct: true},
+            {text: "PubkeyAuthentication no", correct: false},
+            {text: "AllowTcpForwarding yes", correct: false}
+        ],
+        rationale: "Setting <b>PasswordAuthentication no</b> enforces key-based authentication, and <b>PermitEmptyPasswords no</b> ensures accounts with empty passwords cannot authenticate over SSH."
+    },
+    {
+        type: "FILL",
+        text: "Enter the command to connect via SSH as user 'tux' to host 'sles15.example.com' listening on custom TCP port 2222.",
+        answer: "ssh -p 2222 tux@sles15.example.com",
+        validAnswers: [
+            "ssh -p 2222 tux@sles15.example.com",
+            "ssh tux@sles15.example.com -p 2222"
+        ],
+        rationale: "The SSH client uses the lowercase <b>-p</b> option to specify a non-default remote TCP port (whereas <b>scp</b> uses uppercase <b>-P</b>)."
+    }
 ]);

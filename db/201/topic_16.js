@@ -400,7 +400,7 @@ window.loadTopic("16 Network Management Fundamentals", [
         rationale: "<b>Why D is correct:</b> A <b>Bond</b> interface is specifically designed for Link Aggregation. It combines multiple physical network interfaces (slaves) into a single logical interface (bond0) to provide redundancy (fault tolerance) and/or increased throughput (load balancing).<br><br><b>Why others are incorrect:</b><br>- <b>Bridge:</b> Used to connect two different network segments (often used in virtualization), not primarily for aggregation.<br>- <b>Basic:</b> Refers to a standard single physical interface (eth0).<br>- <b>VPN:</b> Is a virtual tunnel for secure remote connections, not link aggregation."
     },
     {
-        type: "MULTIPLE",
+        type: "MULTI",
         text: "Firewalld maintains two separate configurations. What are they named? (Choose two)",
         options: [
             { text: "Runtime", correct: true },
@@ -461,4 +461,48 @@ window.loadTopic("16 Network Management Fundamentals", [
         ],
         rationale: "The correct answer is <b>It selects the gateway with the lowest metric.</b>. When multiple default gateways (0.0.0.0/0 routes) co-exist in the Linux routing table, the kernel evaluates their priority based on the metric value assigned to each interface path. A lower metric indicates a higher priority or lower logical cost, making it the preferred route for outbound traffic. Interface speed or random ordering do not dictate standard default route election unless explicit advanced bonding or multipath routing (ECMP) is configured.<br><br><a href='https://documentation.suse.com/sles/15-SP5/html/SLES-all/cha-network.html' target='_blank'>📚 SUSE Docs: Advanced Network Configuration and Routing</a>"
     },
+    {
+        type: "SINGLE",
+        text: "Which firewall-cmd sequence permanently allows inbound HTTPS traffic in the default zone and immediately activates the rule in the running firewall?",
+        options: [
+            {text: "firewall-cmd --permanent --add-service=https && firewall-cmd --reload", correct: true},
+            {text: "firewall-cmd --add-service=https && firewall-cmd --save", correct: false},
+            {text: "firewall-cmd --permanent --allow=443 && systemctl restart wicked", correct: false},
+            {text: "firewall-cmd --enable-service=https --now", correct: false}
+        ],
+        rationale: "In <b>firewalld</b>, modifying the permanent configuration with <b>--permanent</b> does not affect the active runtime rules until <b>firewall-cmd --reload</b> is executed."
+    },
+    {
+        type: "SINGLE",
+        text: "On SLES 15 using Wicked, in which file do you define a persistent default gateway route (for example, 'default 192.168.1.1 - -') for the system?",
+        options: [
+            {text: "/etc/sysconfig/network/routes", correct: true},
+            {text: "/etc/sysconfig/network/gateways", correct: false},
+            {text: "/etc/wicked/routes.conf", correct: false},
+            {text: "/etc/network/default-route", correct: false}
+        ],
+        rationale: "Wicked reads global persistent static routes and the default gateway from <b>/etc/sysconfig/network/routes</b> (or per-interface routes from <b>ifroute-&lt;interface&gt;</b>)."
+    },
+    {
+        type: "MULTI",
+        text: "Which two chronyc commands verify NTP synchronization status and inspect configured time sources on SLES 15? (Select 2 options)",
+        options: [
+            {text: "chronyc sources -v", correct: true},
+            {text: "chronyc tracking", correct: true},
+            {text: "chronyc status --ntp", correct: false},
+            {text: "chronyc list-peers", correct: false}
+        ],
+        rationale: "<b>chronyc sources -v</b> lists all configured NTP servers with verbose column explanations and sync state, while <b>chronyc tracking</b> shows the system clock's current stratum, reference ID, and offset."
+    },
+    {
+        type: "MATCHING",
+        text: "Match each SLES 15 networking command to its exact function.",
+        pairs: [
+            {term: "wicked show all", def: "Displays the current operational state and IP addresses of all wicked-managed interfaces"},
+            {term: "firewall-cmd --list-all", def: "Lists active services, ports, and interfaces configured in the default firewalld zone"},
+            {term: "ip link set eth0 up", def: "Brings the eth0 network interface administratively online"},
+            {term: "hostnamectl status", def: "Displays static, transient, and pretty hostname details along with OS metadata"}
+        ],
+        rationale: "These four commands form the core CLI toolkit for verifying interface state (<b>wicked</b> / <b>ip</b>), host identity (<b>hostnamectl</b>), and firewall rules (<b>firewall-cmd</b>) on SLES 15."
+    }
 ]);

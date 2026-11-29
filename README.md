@@ -1,9 +1,7 @@
-# 🐧 SUSE SCA 15 Exam Simulator
+# 🐧 SUSE Exam Simulator Pro
 
-Un simulador de examen ligero, gratuito y **sin backend** diseñado para ayudar a estudiar para la certificación **SUSE Certified Administrator (SCA 15)[SLES201v15]**.
-Actualmente está en +400 preguntas en total.
-
-Tras haber aprobado el examen de SCA, se añade nuevos exámenes para estudiar.
+Un simulador de exámenes ligero, gratuito y **sin backend** diseñado para preparar múltiples certificaciones oficiales de SUSE.
+Actualmente cuenta con **6 exámenes completos y +3.000 preguntas en total** (mínimo 500 preguntas por examen).
 
 Funciona completamente en el navegador (Client-side) utilizando HTML5, CSS3 y Vanilla JavaScript moderno.
 
@@ -11,16 +9,29 @@ Funciona completamente en el navegador (Client-side) utilizando HTML5, CSS3 y Va
 
 ```text
 📁 SUSE-Exam-Simulator/
-├── 📄 suse_simulator.html     # Main static application entry point
-└── 📁 db/                     # Global data directory
-    ├── 📁 201/                # SCA (SUSE Certified Administrator) questions pool
-    │   ├── 📄 topic_02.js
-    │   ├── 📄 topic_03.js
-    │   └── ...
-    └── 📁 301/                # SCE (SUSE Certified Engineer) questions pool
-        ├── 📄 section1.js
-        ├── 📄 section2.js
-        └── ...
+├── 📄 suse_simulator.html       # Main static application entry point
+├── 📁 assets/img/               # Vector SVG assets for HOTSPOT questions
+└── 📁 db/                       # Global data directory
+    ├── 📄 exam_index.js         # Registered exams index
+    ├── 📁 201/                  # SCA in SLES 15 (050-754) — 516 questions
+    │   ├── 📄 config.js
+    │   └── 📄 topic_02.js .. topic_18.js
+    ├── 📁 301/                  # SCE in SLES 15 (050-755) — 504 questions
+    │   ├── 📄 config.js
+    │   └── 📄 section1.js .. section9.js
+    ├── 📁 sca_smlm5/            # SCA in SUSE Multi-Linux Manager 5 (050-756) — 504 questions
+    │   ├── 📄 config.js
+    │   └── 📄 section1.js .. section8.js
+    ├── 📁 rancher/              # SCA in SUSE Rancher Prime (RAN201) — 504 questions
+    │   ├── 📄 config.js
+    │   └── 📄 section1.js .. section8.js
+    ├── 📁 virtualization/       # SCA in SUSE Virtualization / Harvester — 504 questions
+    │   ├── 📄 config.js
+    │   └── 📄 section1.js .. section8.js
+    └── 📁 sle_ha/               # SCA in SLES 15 High Availability (SLE321v15) — 504 questions
+        ├── 📄 config.js
+        └── 📄 section1.js .. section8.js
+```
         
 ## 🚀 Características
 

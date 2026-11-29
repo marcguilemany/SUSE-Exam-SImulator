@@ -83,10 +83,10 @@ window.loadTopic("10 Task Scheduling", [
     },
     {
         type: "HOTSPOT",
-        text: "Click on the next scheduled job in the crontab output.",
+        text: "Based on the current system time shown by 'date', click on the next scheduled job in the crontab output.",
         image: "assets/img/crontab_output.svg",
-        target: {x: 40, y: 60},
-        rationale: "Understanding the timing and order of jobs is key; the next execution is shown in the first upcoming time slot."
+        target: { xMin: 1, xMax: 65, yMin: 60, yMax: 72 },
+        rationale: "Since the current time is 10:00 on Friday, the 08:00 job already ran and the next scheduled execution is '15 10 * * * /usr/bin/rsync -av /var/log /mnt/backup' at 10:15."
     },
     {
         type: "SINGLE",
@@ -144,10 +144,10 @@ window.loadTopic("10 Task Scheduling", [
     },
     {
         type: "HOTSPOT",
-        text: "Click on the next activation time for the systemd timer.",
+        text: "Click on the next activation timestamp (NEXT column) for the earliest upcoming systemd timer (snapper-timeline.timer).",
         image: "assets/img/systemd_timers.svg",
-        target: {x: 15, y: 35},
-        rationale: "systemd timers show NEXT= column, indicating the next execution time."
+        target: { xMin: 1, xMax: 24, yMin: 40, yMax: 52 },
+        rationale: "In 'systemctl list-timers', the NEXT column displays the exact date and time of the next scheduled activation; snapper-timeline.timer triggers next at Fri 2023-12-22 10:30:00 CET."
     },
     {
         type: "SINGLE",
@@ -250,4 +250,54 @@ window.loadTopic("10 Task Scheduling", [
         ], 
         rationale: "The <b>`/etc/cron.allow`</b> configuration file acts as an explicit whitelist specifying exactly which local user accounts are authorized to execute the `crontab` command to schedule personal tasks. If this file exists, a user must be explicitly listed inside it to use cron privileges. If it does not exist, the system then checks `/etc/cron.deny` to block specific entries; however, when managing strict system security profiles, `/etc/cron.allow` is the primary authoritative allowlist parsed by the cron daemon.<br><br><a href='https://documentation.suse.com/sles/15-SP5/html/SLES-all/cha-cron.html' target='_blank'>📚 SUSE Docs: Cron Access Security</a>" 
     },
+    {
+        type: "SINGLE",
+        text: "Which command removes the current user's personal crontab completely?",
+        options: [
+            {text: "crontab -r", correct: true},
+            {text: "crontab -d", correct: false},
+            {text: "crontab --flush", correct: false},
+            {text: "rm -f /etc/crontab", correct: false}
+        ],
+        rationale: "<b>crontab -r</b> removes the invoking user's crontab file from <b>/var/spool/cron/tabs/</b>. Adding <b>-i</b> (<b>crontab -ri</b>) prompts for confirmation before deletion."
+    },
+    {
+        type: "SINGLE",
+        text: "In a systemd .timer unit file, which directive schedules a realtime timer based on wall-clock calendar dates and times (similar to cron)?",
+        options: [
+            {text: "OnCalendar=", correct: true},
+            {text: "OnBootSec=", correct: false},
+            {text: "OnUnitActiveSec=", correct: false},
+            {text: "OnStartupSec=", correct: false}
+        ],
+        rationale: "<b>OnCalendar=</b> defines realtime (wall-clock) calendar event schedules such as <b>OnCalendar=daily</b> or <b>OnCalendar=Mon *-*-* 03:00:00</b>. The other options define monotonic timers relative to boot or unit activation."
+    },
+    {
+        type: "MULTI",
+        text: "Which two commands can be used to remove a pending 'at' job with job ID 12 from the queue? (Select 2 options)",
+        options: [
+            {text: "atrm 12", correct: true},
+            {text: "at -r 12", correct: true},
+            {text: "atq -d 12", correct: false},
+            {text: "crontab -r 12", correct: false}
+        ],
+        rationale: "Both <b>atrm 12</b> and <b>at -r 12</b> (or <b>at -d 12</b>) delete the scheduled job with ID 12 from the <b>atd</b> spool queue."
+    },
+    {
+        type: "ORDER",
+        text: "Place the steps in the correct order to create and activate a new custom systemd timer named backup.timer.",
+        items: [
+            "Create /etc/systemd/system/backup.service defining the task",
+            "Create /etc/systemd/system/backup.timer defining the schedule",
+            "Reload the systemd manager configuration with systemctl daemon-reload",
+            "Enable and start the timer with systemctl enable --now backup.timer"
+        ],
+        correct: [
+            "Create /etc/systemd/system/backup.service defining the task",
+            "Create /etc/systemd/system/backup.timer defining the schedule",
+            "Reload the systemd manager configuration with systemctl daemon-reload",
+            "Enable and start the timer with systemctl enable --now backup.timer"
+        ],
+        rationale: "A systemd timer requires a matching service unit first, followed by the timer unit, a <b>systemctl daemon-reload</b> so systemd discovers the new unit files, and finally enabling and starting the timer unit."
+    }
 ]);
